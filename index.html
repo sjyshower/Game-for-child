@@ -1614,6 +1614,62 @@
         max-height: none;
       }
     }
+
+    /* Disabled Grades 3-6 & WIP Subject Badge */
+    .grade-chip.disabled,
+    .preset-pill.disabled {
+      opacity: 0.42;
+      filter: grayscale(0.75);
+      cursor: not-allowed;
+      border-style: dashed;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .grade-chip.disabled:hover,
+    .preset-pill.disabled:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: #CBD5E1;
+      transform: none !important;
+    }
+    .grade-chip .g-lock {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      margin-top: 1px;
+    }
+    .wip-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FCD34D;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      padding: 1px 7px;
+      border-radius: 10px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* Zootopia Friendly 3D Mode Card */
+    .mode-card.zootopia-mode.selected {
+      border-color: #38BDF8;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(249, 115, 22, 0.14));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+    .mode-card.zootopia-mode.selected .mode-title {
+      color: #7DD3FC;
+    }
+    .mode-badge.zootopia-badge {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7DD3FC;
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    @media (min-width: 820px) {
+      .home-col-left .mode-card {
+        padding: 10px 14px;
+        min-height: 62px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1684,11 +1740,11 @@
           </div>
         </div>
 
-        <!-- 0. Game Mode Selector (Mecha vs FPS Zombie) -->
+        <!-- 0. Game Mode Selector (Mecha vs FPS Zombie vs Zootopia 3D) -->
         <div class="config-panel">
           <div class="panel-header">
             <span>🎮</span>
-            <span>遊戲類型選擇（兩款經典街機玩法）</span>
+            <span>遊戲類型選擇（三款互動闖關玩法）</span>
           </div>
           <div class="game-mode-grid">
             <div class="mode-card" id="mode-card-mecha" onclick="game.setGameType('mecha')">
@@ -1707,6 +1763,14 @@
               </div>
               <div class="mode-badge fps-badge">第一人稱 FPS</div>
             </div>
+            <div class="mode-card zootopia-mode" id="mode-card-zootopia" onclick="game.setGameType('zootopia')">
+              <div class="mode-icon">🐰</div>
+              <div class="mode-info">
+                <div class="mode-title">動物方城市・哈茱蒂出任務</div>
+                <div class="mode-desc">可愛 3D 動物夥伴奔跑靠近・紅蘿蔔筆點名答題・溫馨不嚇人</div>
+              </div>
+              <div class="mode-badge zootopia-badge">動物方城市 3D</div>
+            </div>
           </div>
         </div>
 
@@ -1721,9 +1785,9 @@
 
           <div class="grade-presets">
             <button class="preset-pill" onclick="game.setGradePreset('low')">🌱 低年級 (1~2)</button>
-            <button class="preset-pill" onclick="game.setGradePreset('mid')">🚀 中年級 (3~4)</button>
-            <button class="preset-pill" onclick="game.setGradePreset('high')">🏆 高年級 (5~6)</button>
-            <button class="preset-pill" onclick="game.setGradePreset('all')">🌈 全選 (1~6)</button>
+            <button class="preset-pill disabled" aria-disabled="true" title="三～六年級目前暫未開放" onclick="game.setGradePreset('mid')">🚀 中年級 (3~4 暫未開放)</button>
+            <button class="preset-pill disabled" aria-disabled="true" title="三～六年級目前暫未開放" onclick="game.setGradePreset('high')">🏆 高年級 (5~6 暫未開放)</button>
+            <button class="preset-pill disabled" aria-disabled="true" title="三～六年級目前暫未開放" onclick="game.setGradePreset('all')">🌈 全選 (暫未開放)</button>
           </div>
 
           <div class="grade-chips-grid">
@@ -1735,21 +1799,25 @@
               <span class="g-emoji">🌟</span>
               <span class="g-name">二年級</span>
             </div>
-            <div class="grade-chip" data-grade="3" onclick="game.toggleGrade(3)">
+            <div class="grade-chip disabled" data-grade="3" aria-disabled="true" title="目前暫未開放" onclick="game.toggleGrade(3)">
               <span class="g-emoji">🚀</span>
               <span class="g-name">三年級</span>
+              <span class="g-lock">暫未開放</span>
             </div>
-            <div class="grade-chip" data-grade="4" onclick="game.toggleGrade(4)">
+            <div class="grade-chip disabled" data-grade="4" aria-disabled="true" title="目前暫未開放" onclick="game.toggleGrade(4)">
               <span class="g-emoji">🎯</span>
               <span class="g-name">四年級</span>
+              <span class="g-lock">暫未開放</span>
             </div>
-            <div class="grade-chip" data-grade="5" onclick="game.toggleGrade(5)">
+            <div class="grade-chip disabled" data-grade="5" aria-disabled="true" title="目前暫未開放" onclick="game.toggleGrade(5)">
               <span class="g-emoji">🏆</span>
               <span class="g-name">五年級</span>
+              <span class="g-lock">暫未開放</span>
             </div>
-            <div class="grade-chip" data-grade="6" onclick="game.toggleGrade(6)">
+            <div class="grade-chip disabled" data-grade="6" aria-disabled="true" title="目前暫未開放" onclick="game.toggleGrade(6)">
               <span class="g-emoji">🎓</span>
               <span class="g-name">六年級</span>
+              <span class="g-lock">暫未開放</span>
             </div>
           </div>
         </div>
@@ -1837,8 +1905,8 @@
             <div class="subject-btn english" onclick="game.startCombat('english')">
               <span class="sub-icon">🔤</span>
               <div>
-                <div class="sub-title">英語星際戰</div>
-                <div class="sub-desc">Phonics・生活單字・日常對話</div>
+                <div class="sub-title">英語星際戰 <span class="wip-tag">(建置中)</span></div>
+                <div class="sub-desc">(建置中) Phonics・生活單字・日常對話</div>
               </div>
             </div>
 
@@ -2481,6 +2549,34 @@
 
       gunshotHit() {
         // Handled cleanly after trigger pull to avoid duplicate / overlapping sound effects
+      }
+
+      bubblePop() {
+        this.withReadyContext((ctx) => {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.09);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+
+          const sparkle = ctx.createOscillator();
+          const sGain = ctx.createGain();
+          sparkle.type = 'triangle';
+          sparkle.frequency.setValueAtTime(1180, now + 0.04);
+          sGain.gain.setValueAtTime(0.14, now + 0.04);
+          sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          sparkle.connect(sGain);
+          sGain.connect(ctx.destination);
+          sparkle.start(now + 0.04);
+          sparkle.stop(now + 0.12);
+        });
       }
 
       hitChime() {
@@ -4139,6 +4235,7 @@
         this.active = false;
         this.animId = null;
 
+        this.theme = 'zombie'; // 'zombie' or 'zootopia'
         this.zombies = [];
         this.explosions = [];
         this.clawSlashes = [];
@@ -4254,6 +4351,10 @@
         });
       }
 
+      setTheme(theme) {
+        this.theme = (theme === 'zootopia') ? 'zootopia' : 'zombie';
+      }
+
       setupWaveDrones(options) {
         this.zombies = [];
         this.explosions = [];
@@ -4264,10 +4365,11 @@
         this.hoveredZombie = null;
 
         const count = options.length;
-        // 6 大經典街機特色型態殭屍：食屍鬼、巨斧屠夫、骷髏騎士、生化突變體、怨靈女妖、詛咒木乃伊
-        const zombieTypes = ['ghoul', 'butcher', 'knight', 'toxic', 'phantom', 'mummy'];
-        // 每波隨機洗牌型態，確保每道殭屍型態各自鮮明不同
-        const shuffledTypes = [...zombieTypes].sort(() => Math.random() - 0.5);
+        // 依主題切換：死亡鬼屋殭屍 vs 動物方城市 6 位可愛主角群
+        const archetypes = (this.theme === 'zootopia')
+          ? ['judy', 'nick', 'flash', 'bogo', 'clawhauser', 'gazelle']
+          : ['ghoul', 'butcher', 'knight', 'toxic', 'phantom', 'mummy'];
+        const shuffledTypes = [...archetypes].sort(() => Math.random() - 0.5);
         const lanes = (count === 4) ? [-1.2, -0.4, 0.4, 1.2] : [-1.0, 0, 1.0];
 
         this.ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
@@ -4408,7 +4510,9 @@
         this.gun.muzzleFlash = 3;
 
         if (window.game && window.game.sfx) {
-          if (window.game.sfx.gunshot) {
+          if (this.theme === 'zootopia' && window.game.sfx.bubblePop) {
+            window.game.sfx.bubblePop();
+          } else if (window.game.sfx.gunshot) {
             window.game.sfx.gunshot();
           } else {
             window.game.sfx.laser();
@@ -4455,7 +4559,9 @@
 
       createZombieExplosion(x, y, isHeadshot) {
         const count = isHeadshot ? 36 : 18;
-        const colors = isHeadshot ? ['#F59E0B', '#FCD34D', '#10B981', '#34D399', '#EF4444'] : ['#475569', '#64748B', '#EF4444'];
+        const colors = (this.theme === 'zootopia')
+          ? (isHeadshot ? ['#FCD34D', '#38BDF8', '#F472B6', '#34D399', '#A78BFA', '#FB923C'] : ['#93C5FD', '#FDE68A', '#CBD5E1'])
+          : (isHeadshot ? ['#F59E0B', '#FCD34D', '#10B981', '#34D399', '#EF4444'] : ['#475569', '#64748B', '#EF4444']);
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
           const speed = Math.random() * (isHeadshot ? 8 : 4) + 2;
@@ -4504,76 +4610,86 @@
           this.shakeTime--;
         }
 
-        // 1. GOTHIC MIDNIGHT SKY & MOON
-        const skyGrad = this.ctx.createLinearGradient(0, 0, 0, vpY);
-        skyGrad.addColorStop(0, '#060814');
-        skyGrad.addColorStop(0.7, '#111827');
-        skyGrad.addColorStop(1, '#1E293B');
-        this.ctx.fillStyle = skyGrad;
-        this.ctx.fillRect(0, 0, w, vpY);
+        const isZoo = (this.theme === 'zootopia');
 
-        // Full Moon
-        const moonX = w * 0.8;
-        const moonY = h * 0.16;
-        const moonR = 30;
+        if (isZoo) {
+          this.drawZootopiaScene(vpX, vpY, w, h);
+        } else {
+          // 1. GOTHIC MIDNIGHT SKY & MOON
+          const skyGrad = this.ctx.createLinearGradient(0, 0, 0, vpY);
+          skyGrad.addColorStop(0, '#060814');
+          skyGrad.addColorStop(0.7, '#111827');
+          skyGrad.addColorStop(1, '#1E293B');
+          this.ctx.fillStyle = skyGrad;
+          this.ctx.fillRect(0, 0, w, vpY);
 
-        const moonGlow = this.ctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 2.5);
-        moonGlow.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
-        moonGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
-        this.ctx.fillStyle = moonGlow;
-        this.ctx.beginPath();
-        this.ctx.arc(moonX, moonY, moonR * 2.5, 0, Math.PI * 2);
-        this.ctx.fill();
+          // Full Moon
+          const moonX = w * 0.8;
+          const moonY = h * 0.16;
+          const moonR = 30;
 
-        this.ctx.fillStyle = '#FEF08A';
-        this.ctx.beginPath();
-        this.ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-        this.ctx.fill();
+          const moonGlow = this.ctx.createRadialGradient(moonX, moonY, moonR * 0.5, moonX, moonY, moonR * 2.5);
+          moonGlow.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
+          moonGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          this.ctx.fillStyle = moonGlow;
+          this.ctx.beginPath();
+          this.ctx.arc(moonX, moonY, moonR * 2.5, 0, Math.PI * 2);
+          this.ctx.fill();
 
-        this.ctx.fillStyle = 'rgba(202, 138, 4, 0.2)';
-        this.ctx.beginPath();
-        this.ctx.arc(moonX - 7, moonY - 5, 6, 0, Math.PI * 2);
-        this.ctx.arc(moonX + 9, moonY + 7, 8, 0, Math.PI * 2);
-        this.ctx.arc(moonX - 4, moonY + 11, 5, 0, Math.PI * 2);
-        this.ctx.fill();
+          this.ctx.fillStyle = '#FEF08A';
+          this.ctx.beginPath();
+          this.ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+          this.ctx.fill();
 
-        // Ambient Lightning Flash Timer
-        this.lightningTimer++;
-        if (this.lightningTimer > 320 + Math.random() * 120) {
-          this.lightningFlash = 4;
-          this.lightningTimer = 0;
+          this.ctx.fillStyle = 'rgba(202, 138, 4, 0.2)';
+          this.ctx.beginPath();
+          this.ctx.arc(moonX - 7, moonY - 5, 6, 0, Math.PI * 2);
+          this.ctx.arc(moonX + 9, moonY + 7, 8, 0, Math.PI * 2);
+          this.ctx.arc(moonX - 4, moonY + 11, 5, 0, Math.PI * 2);
+          this.ctx.fill();
+
+          // Ambient Lightning Flash Timer
+          this.lightningTimer++;
+          if (this.lightningTimer > 320 + Math.random() * 120) {
+            this.lightningFlash = 4;
+            this.lightningTimer = 0;
+          }
+
+          // 1.5. GRAND GOTHIC HAUNTED HORROR HOUSE (Curien Mansion & Clock Tower)
+          this.drawHauntedHorrorHouse(vpX, vpY, w, h);
+
+          // 1.6. DEAD HORROR TREES SILHOUETTES
+          this.drawDeadHorrorTrees(vpX, vpY, w, h);
+
+          // 1.7. ANIMATED FLYING BATS
+          this.drawFlyingBats(vpX, vpY, w, h);
+
+          // Lightning Flash across Sky & Haunted Mansion
+          if (this.lightningFlash > 0) {
+            this.ctx.fillStyle = 'rgba(224, 242, 254, 0.42)';
+            this.ctx.fillRect(0, 0, w, h);
+            this.lightningFlash--;
+          }
+
+          // 2. 3D HAUNTED CEMETERY COURTYARD GROUND & PATH
+          this.drawCourtyardGround(vpX, vpY, w, h);
+
+          // 3. WROUGHT-IRON CEMETERY FENCE, GOTHIC STREET LAMPS & TOMBSTONES
+          this.drawCemeteryFenceAndTombstones(vpX, vpY, w, h);
+
+          // 3.5. DRIFTING GRAVEYARD MIST & GROUND FOG
+          this.drawGroundFog(vpX, vpY, w, h);
         }
 
-        // 1.5. GRAND GOTHIC HAUNTED HORROR HOUSE (Curien Mansion & Clock Tower)
-        this.drawHauntedHorrorHouse(vpX, vpY, w, h);
-
-        // 1.6. DEAD HORROR TREES SILHOUETTES
-        this.drawDeadHorrorTrees(vpX, vpY, w, h);
-
-        // 1.7. ANIMATED FLYING BATS
-        this.drawFlyingBats(vpX, vpY, w, h);
-
-        // Lightning Flash across Sky & Haunted Mansion
-        if (this.lightningFlash > 0) {
-          this.ctx.fillStyle = 'rgba(224, 242, 254, 0.42)';
-          this.ctx.fillRect(0, 0, w, h);
-          this.lightningFlash--;
-        }
-
-        // 2. 3D HAUNTED CEMETERY COURTYARD GROUND & PATH
-        this.drawCourtyardGround(vpX, vpY, w, h);
-
-        // 3. WROUGHT-IRON CEMETERY FENCE, GOTHIC STREET LAMPS & TOMBSTONES
-        this.drawCemeteryFenceAndTombstones(vpX, vpY, w, h);
-
-        // 3.5. DRIFTING GRAVEYARD MIST & GROUND FOG
-        this.drawGroundFog(vpX, vpY, w, h);
-
-        // 4. DRAW APPROACHING ZOMBIES
+        // 4. DRAW APPROACHING TARGETS (Zombies or Zootopia Characters)
         this.updateZombiePositions();
         for (let z of this.zombies) {
           if (!z.isHit) {
-            this.drawZombie(z);
+            if (isZoo) {
+              this.drawZootopiaCharacter(z);
+            } else {
+              this.drawZombie(z);
+            }
           }
         }
 
@@ -4598,7 +4714,7 @@
           }
         }
 
-        // 6. CLAW SLASHES (When attacked / timed out)
+        // 6. TIMEOUT / MISS FLASH (Claw Slashes for Zombie, Playful Paw Flash for Zootopia)
         for (let i = this.clawSlashes.length - 1; i >= 0; i--) {
           const cs = this.clawSlashes[i];
           cs.time--;
@@ -4606,26 +4722,34 @@
             this.clawSlashes.splice(i, 1);
           } else {
             const alpha = cs.time / 25;
-            this.ctx.save();
-            this.ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
-            this.ctx.lineWidth = 6;
-            this.ctx.shadowBlur = 14;
-            this.ctx.shadowColor = '#EF4444';
+            if (isZoo) {
+              this.drawZootopiaTimeupFlash(w, h, alpha);
+            } else {
+              this.ctx.save();
+              this.ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+              this.ctx.lineWidth = 6;
+              this.ctx.shadowBlur = 14;
+              this.ctx.shadowColor = '#EF4444';
 
-            this.ctx.beginPath();
-            this.ctx.moveTo(w * 0.2, h * 0.15); this.ctx.lineTo(w * 0.8, h * 0.85);
-            this.ctx.moveTo(w * 0.28, h * 0.1); this.ctx.lineTo(w * 0.88, h * 0.8);
-            this.ctx.moveTo(w * 0.12, h * 0.2); this.ctx.lineTo(w * 0.72, h * 0.9);
-            this.ctx.stroke();
+              this.ctx.beginPath();
+              this.ctx.moveTo(w * 0.2, h * 0.15); this.ctx.lineTo(w * 0.8, h * 0.85);
+              this.ctx.moveTo(w * 0.28, h * 0.1); this.ctx.lineTo(w * 0.88, h * 0.8);
+              this.ctx.moveTo(w * 0.12, h * 0.2); this.ctx.lineTo(w * 0.72, h * 0.9);
+              this.ctx.stroke();
 
-            this.ctx.fillStyle = `rgba(239, 68, 68, ${alpha * 0.25})`;
-            this.ctx.fillRect(0, 0, w, h);
-            this.ctx.restore();
+              this.ctx.fillStyle = `rgba(239, 68, 68, ${alpha * 0.25})`;
+              this.ctx.fillRect(0, 0, w, h);
+              this.ctx.restore();
+            }
           }
         }
 
-        // 7. FIRST-PERSON ARCADE LIGHT GUN (Bottom Screen)
-        this.drawFirstPersonGun(w, h);
+        // 7. FIRST-PERSON TOOL (Carrot Recorder Pen for Zootopia, Light Gun for Zombie)
+        if (isZoo) {
+          this.drawCarrotPen(w, h);
+        } else {
+          this.drawFirstPersonGun(w, h);
+        }
 
         // 8. ARCADE CROSSHAIR RETICLE (Follows mouse / touch)
         this.drawArcadeCrosshair();
@@ -6152,13 +6276,657 @@ drawFirstPersonGun(w, h) {
         this.ctx.restore();
       }
 
+      /* =====================================================================
+         ZOOTOPIA SUNLIT CITY SCENE, 6 BELOVED CHARACTERS & CARROT RECORDER PEN
+         ===================================================================== */
+      drawZootopiaScene(vpX, vpY, w, h) {
+        const t = Date.now() * 0.001;
+        this.ctx.save();
+
+        // 1. Bright Sunny Sky Gradient
+        const skyGrad = this.ctx.createLinearGradient(0, 0, 0, vpY);
+        skyGrad.addColorStop(0, '#0284C7');
+        skyGrad.addColorStop(0.55, '#38BDF8');
+        skyGrad.addColorStop(1, '#BAE6FD');
+        this.ctx.fillStyle = skyGrad;
+        this.ctx.fillRect(0, 0, w, vpY);
+
+        // Warm Sun & Halo
+        const sunX = w * 0.83;
+        const sunY = h * 0.13;
+        const sunR = Math.min(28, h * 0.065);
+        const sunGlow = this.ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 3);
+        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.75)');
+        sunGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        this.ctx.fillStyle = sunGlow;
+        this.ctx.beginPath();
+        this.ctx.arc(sunX, sunY, sunR * 3, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.fillStyle = '#FEF08A';
+        this.ctx.beginPath();
+        this.ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // Drifting Fluffy Clouds
+        const clouds = [
+          { base: 0.15, y: vpY * 0.25, speed: 9, scale: 1.0 },
+          { base: 0.48, y: vpY * 0.18, speed: 6, scale: 0.8 },
+          { base: 0.72, y: vpY * 0.34, speed: 11, scale: 0.9 }
+        ];
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        for (const cl of clouds) {
+          const cx = ((cl.base * w + t * cl.speed) % (w + 140)) - 70;
+          const cy = cl.y;
+          const s = cl.scale;
+          this.ctx.beginPath();
+          this.ctx.arc(cx, cy, 16 * s, 0, Math.PI * 2);
+          this.ctx.arc(cx + 15 * s, cy - 5 * s, 19 * s, 0, Math.PI * 2);
+          this.ctx.arc(cx + 32 * s, cy, 15 * s, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // 2. Zootopia Colorful Skyline & Savanna Central Conservatory Dome
+        const towers = [
+          { x: 0.05, w: 0.08, h: 92, color: '#0EA5E9', accent: '#E0F2FE' },
+          { x: 0.14, w: 0.07, h: 118, color: '#8B5CF6', accent: '#EDE9FE' },
+          { x: 0.23, w: 0.09, h: 82, color: '#14B8A6', accent: '#CCFBF1' },
+          { x: 0.68, w: 0.09, h: 86, color: '#F97316', accent: '#FFEDD5' },
+          { x: 0.78, w: 0.08, h: 124, color: '#EC4899', accent: '#FCE7F3' },
+          { x: 0.87, w: 0.08, h: 95, color: '#2563EB', accent: '#DBEAFE' }
+        ];
+        for (const b of towers) {
+          const bx = b.x * w;
+          const bw = b.w * w;
+          const bh = Math.min(b.h, vpY * 0.72);
+          this.ctx.fillStyle = b.color;
+          this.ctx.fillRect(bx, vpY - bh, bw, bh);
+          this.ctx.fillStyle = b.accent;
+          this.ctx.globalAlpha = 0.45;
+          for (let wy = vpY - bh + 10; wy < vpY - 12; wy += 14) {
+            this.ctx.fillRect(bx + 4, wy, Math.max(4, bw - 8), 5);
+          }
+          this.ctx.globalAlpha = 1;
+        }
+
+        // Iconic Central Savanna Glass Dome & Palm Tower
+        const domeW = Math.min(w * 0.34, 240);
+        const domeH = Math.min(vpY * 0.62, 105);
+        const domeGrad = this.ctx.createLinearGradient(vpX, vpY - domeH, vpX, vpY);
+        domeGrad.addColorStop(0, '#34D399');
+        domeGrad.addColorStop(1, '#0284C7');
+        this.ctx.fillStyle = domeGrad;
+        this.ctx.beginPath();
+        this.ctx.ellipse(vpX, vpY, domeW * 0.5, domeH, 0, Math.PI, 0);
+        this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        this.ctx.lineWidth = 2;
+        this.ctx.stroke();
+
+        // Dome glass ribs
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        this.ctx.lineWidth = 1.5;
+        this.ctx.beginPath();
+        this.ctx.ellipse(vpX, vpY, domeW * 0.25, domeH, 0, Math.PI, 0);
+        this.ctx.stroke();
+
+        // Central spire atop dome
+        this.ctx.fillStyle = '#F59E0B';
+        this.ctx.fillRect(vpX - 3, vpY - domeH - 22, 6, 22);
+        this.ctx.fillStyle = '#FCD34D';
+        this.ctx.beginPath();
+        this.ctx.arc(vpX, vpY - domeH - 24, 5, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // 3. Elevated Monorail Track & Gliding Zootopia Express Train
+        const railY = vpY - 18;
+        this.ctx.fillStyle = '#475569';
+        this.ctx.fillRect(0, railY, w, 5);
+        const trainX = ((t * 55) % (w + 180)) - 120;
+        this.ctx.fillStyle = '#F8FAFC';
+        this.ctx.beginPath();
+        if (this.ctx.roundRect) {
+          this.ctx.roundRect(trainX, railY - 12, 92, 12, 5);
+        } else {
+          this.ctx.rect(trainX, railY - 12, 92, 12);
+        }
+        this.ctx.fill();
+        this.ctx.fillStyle = '#F97316';
+        this.ctx.fillRect(trainX + 6, railY - 7, 80, 3);
+        this.ctx.fillStyle = '#38BDF8';
+        for (let wx = 12; wx <= 72; wx += 14) {
+          this.ctx.fillRect(trainX + wx, railY - 10, 9, 4);
+        }
+
+        // 4. Lush Green Park Hedges & Trees along Horizon
+        this.ctx.fillStyle = '#15803D';
+        this.ctx.fillRect(0, vpY - 8, w, 12);
+        const treeSpots = [0.06, 0.16, 0.28, 0.72, 0.84, 0.94];
+        for (const txRatio of treeSpots) {
+          const tx = txRatio * w;
+          this.ctx.fillStyle = '#78350F';
+          this.ctx.fillRect(tx - 3, vpY - 16, 6, 16);
+          this.ctx.fillStyle = '#22C55E';
+          this.ctx.beginPath();
+          this.ctx.arc(tx, vpY - 22, 14, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = '#4ADE80';
+          this.ctx.beginPath();
+          this.ctx.arc(tx - 4, vpY - 26, 8, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // 5. Sunlit Perspective Zootopia Central Plaza Stones
+        const groundGrad = this.ctx.createLinearGradient(0, vpY, 0, h);
+        groundGrad.addColorStop(0, '#CBD5E1');
+        groundGrad.addColorStop(0.5, '#E2E8F0');
+        groundGrad.addColorStop(1, '#94A3B8');
+        this.ctx.fillStyle = groundGrad;
+        this.ctx.fillRect(0, vpY, w, h - vpY);
+
+        const rows = 7;
+        const plazaShades = ['#E2E8F0', '#CBD5E1', '#F1F5F9', '#DBEAFE'];
+        for (let r = 0; r < rows; r++) {
+          const ratio0 = r / rows;
+          const ratio1 = (r + 1) / rows;
+          const y0 = vpY + Math.pow(ratio0, 1.9) * (h - vpY);
+          const y1 = vpY + Math.pow(ratio1, 1.9) * (h - vpY);
+          const cols = (r % 2 === 1) ? 11 : 10;
+          for (let col = 0; col < cols; col++) {
+            const x0 = (col / cols) * w + 1.5;
+            const x1 = ((col + 1) / cols) * w - 1.5;
+            this.ctx.fillStyle = plazaShades[(r * 3 + col) % plazaShades.length];
+            this.ctx.fillRect(x0, y0 + 1, x1 - x0, Math.max(1, y1 - y0 - 2));
+          }
+          // Subtle tile seam
+          this.ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
+          this.ctx.fillRect(0, y1 - 1.5, w, 2);
+        }
+
+        // Green Side Park Lawns framing Left & Right Plaza Edges
+        this.ctx.fillStyle = '#16A34A';
+        this.ctx.beginPath();
+        this.ctx.moveTo(0, vpY);
+        this.ctx.lineTo(w * 0.14, vpY);
+        this.ctx.lineTo(0, h * 0.72);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        this.ctx.beginPath();
+        this.ctx.moveTo(w, vpY);
+        this.ctx.lineTo(w * 0.86, vpY);
+        this.ctx.lineTo(w, h * 0.72);
+        this.ctx.closePath();
+        this.ctx.fill();
+
+        this.ctx.restore();
+      }
+
+      drawZootopiaCharacter(z) {
+        const s = z.scale;
+        const type = z.craftType || 'judy';
+        let baseZs = Math.max(0.68, s * 1.25);
+        let zs = baseZs;
+        if (type === 'bogo') zs = baseZs * 1.1;
+        else if (type === 'clawhauser') zs = baseZs * 1.05;
+
+        const x = z.drawX;
+        const walkCycle = Date.now() * 0.0065 + z.phase;
+        const hopY = Math.abs(Math.sin(walkCycle * 1.5)) * (7 * zs);
+        const y = z.drawY - hopY;
+        const legSwing = Math.sin(walkCycle) * (11 * zs);
+        const armSway = Math.cos(walkCycle) * (6 * zs);
+        const isHovered = (this.hoveredZombie === z);
+
+        this.ctx.save();
+        this.ctx.translate(x, y);
+
+        // Damage / wrong tap gentle wiggle
+        if (z.flinch > 0) {
+          this.ctx.translate((Math.random() - 0.5) * 8 * zs, 0);
+          z.flinch--;
+        }
+
+        // 1. Soft Daytime Ground Shadow
+        this.ctx.save();
+        this.ctx.scale(1, 0.32);
+        this.ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+        this.ctx.beginPath();
+        this.ctx.arc(0, hopY * 2.5, 44 * zs, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.restore();
+
+        // 2. Highlight Glow on Aim / Hover
+        if (isHovered) {
+          this.ctx.save();
+          this.ctx.shadowBlur = 20 * zs;
+          this.ctx.shadowColor = '#F97316';
+          this.ctx.strokeStyle = 'rgba(249, 115, 22, 0.7)';
+          this.ctx.lineWidth = 3 * zs;
+          this.ctx.beginPath();
+          this.ctx.ellipse(0, -56 * zs, 52 * zs, 78 * zs, 0, 0, Math.PI * 2);
+          this.ctx.stroke();
+          this.ctx.restore();
+        }
+
+        // Character Theme Palettes
+        let furMain = '#94A3B8', furLight = '#F1F5F9', outfit = '#1D4ED8', outfitTrim = '#1E3A8A';
+        if (type === 'nick') {
+          furMain = '#EA580C'; furLight = '#FED7AA'; outfit = '#16A34A'; outfitTrim = '#15803D';
+        } else if (type === 'flash') {
+          furMain = '#92400E'; furLight = '#FDE68A'; outfit = '#10B981'; outfitTrim = '#059669';
+        } else if (type === 'bogo') {
+          furMain = '#475569'; furLight = '#94A3B8'; outfit = '#1E3A8A'; outfitTrim = '#0F172A';
+        } else if (type === 'clawhauser') {
+          furMain = '#F59E0B'; furLight = '#FEF3C7'; outfit = '#2563EB'; outfitTrim = '#1D4ED8';
+        } else if (type === 'gazelle') {
+          furMain = '#D97706'; furLight = '#FEF3C7'; outfit = '#EC4899'; outfitTrim = '#BE185D';
+        }
+
+        this.ctx.strokeStyle = '#0F172A';
+        this.ctx.lineWidth = 2 * zs;
+
+        // Bushy Fox Tail behind Nick
+        if (type === 'nick') {
+          this.ctx.fillStyle = '#EA580C';
+          this.ctx.beginPath();
+          this.ctx.ellipse(-28 * zs, -26 * zs + armSway * 0.5, 16 * zs, 8 * zs, -0.5, 0, Math.PI * 2);
+          this.ctx.fill(); this.ctx.stroke();
+          this.ctx.fillStyle = '#FFFBEB';
+          this.ctx.beginPath();
+          this.ctx.arc(-40 * zs, -32 * zs + armSway * 0.5, 5 * zs, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // 3. Legs & Feet
+        this.ctx.fillStyle = outfitTrim;
+        this.ctx.fillRect(-14 * zs, -30 * zs + legSwing * 0.5, 11 * zs, 26 * zs);
+        this.ctx.fillRect(3 * zs, -30 * zs - legSwing * 0.5, 11 * zs, 26 * zs);
+        this.ctx.fillStyle = furMain;
+        this.ctx.beginPath();
+        this.ctx.ellipse(-9 * zs, -3 * zs + legSwing * 0.5, 8 * zs, 5 * zs, 0, 0, Math.PI * 2);
+        this.ctx.ellipse(9 * zs, -3 * zs - legSwing * 0.5, 8 * zs, 5 * zs, 0, 0, Math.PI * 2);
+        this.ctx.fill(); this.ctx.stroke();
+
+        // 4. Torso & Outfit
+        const torsoW = (type === 'bogo' || type === 'clawhauser') ? 54 * zs : 42 * zs;
+        this.ctx.fillStyle = outfit;
+        this.ctx.beginPath();
+        if (this.ctx.roundRect) {
+          this.ctx.roundRect(-torsoW / 2, -74 * zs, torsoW, 48 * zs, 10 * zs);
+        } else {
+          this.ctx.rect(-torsoW / 2, -74 * zs, torsoW, 48 * zs);
+        }
+        this.ctx.fill(); this.ctx.stroke();
+
+        // Outfit Detail (ZPD Badge / Tie / Donut / Star)
+        if (type === 'judy' || type === 'bogo' || type === 'clawhauser') {
+          // ZPD Gold Police Star Badge
+          this.ctx.fillStyle = '#FACC15';
+          this.ctx.beginPath();
+          this.ctx.arc(10 * zs, -62 * zs, 5.5 * zs, 0, Math.PI * 2);
+          this.ctx.fill();
+          if (type === 'clawhauser') {
+            // Cute pink sprinkle donut badge
+            this.ctx.fillStyle = '#F472B6';
+            this.ctx.beginPath();
+            this.ctx.arc(-10 * zs, -61 * zs, 5.5 * zs, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.fillStyle = outfit;
+            this.ctx.beginPath();
+            this.ctx.arc(-10 * zs, -61 * zs, 2 * zs, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        } else if (type === 'nick' || type === 'flash') {
+          // Crisp Tie
+          this.ctx.fillStyle = (type === 'nick') ? '#1E3A8A' : '#065F46';
+          this.ctx.beginPath();
+          this.ctx.moveTo(-3 * zs, -73 * zs);
+          this.ctx.lineTo(3 * zs, -73 * zs);
+          this.ctx.lineTo(4 * zs, -54 * zs);
+          this.ctx.lineTo(0, -49 * zs);
+          this.ctx.lineTo(-4 * zs, -54 * zs);
+          this.ctx.closePath();
+          this.ctx.fill();
+        } else if (type === 'gazelle') {
+          // Sparkling star accent
+          this.ctx.fillStyle = '#FDE047';
+          this.ctx.beginPath();
+          this.ctx.arc(0, -61 * zs, 5 * zs, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // 5. Arms Holding Signboard
+        this.ctx.fillStyle = furMain;
+        this.ctx.beginPath();
+        this.ctx.roundRect ? this.ctx.roundRect(-torsoW / 2 - 8 * zs, -66 * zs + armSway * 0.3, 12 * zs, 26 * zs, 6 * zs)
+                           : this.ctx.rect(-torsoW / 2 - 8 * zs, -66 * zs + armSway * 0.3, 12 * zs, 26 * zs);
+        this.ctx.fill(); this.ctx.stroke();
+
+        this.ctx.beginPath();
+        this.ctx.roundRect ? this.ctx.roundRect(torsoW / 2 - 4 * zs, -66 * zs - armSway * 0.3, 12 * zs, 26 * zs, 6 * zs)
+                           : this.ctx.rect(torsoW / 2 - 4 * zs, -66 * zs - armSway * 0.3, 12 * zs, 26 * zs);
+        this.ctx.fill(); this.ctx.stroke();
+
+        // 6. Head & Distinct Zootopia Ears / Horns / Face
+        const headY = -92 * zs;
+        const headR = (type === 'bogo' || type === 'clawhauser') ? 22 * zs : 19.5 * zs;
+
+        // Ears / Horns BEFORE Head Circle
+        if (type === 'judy') {
+          // Tall Bunny Ears
+          for (const side of [-1, 1]) {
+            this.ctx.save();
+            this.ctx.translate(side * 8 * zs, headY - headR + 3 * zs);
+            this.ctx.rotate(side * 0.16);
+            this.ctx.fillStyle = furMain;
+            this.ctx.beginPath();
+            this.ctx.ellipse(0, -18 * zs, 6.5 * zs, 20 * zs, 0, 0, Math.PI * 2);
+            this.ctx.fill(); this.ctx.stroke();
+            this.ctx.fillStyle = '#F9A8D4';
+            this.ctx.beginPath();
+            this.ctx.ellipse(0, -16 * zs, 3.5 * zs, 13 * zs, 0, 0, Math.PI * 2);
+            this.ctx.fill();
+            // Dark ear tip
+            this.ctx.fillStyle = '#334155';
+            this.ctx.beginPath();
+            this.ctx.arc(0, -35 * zs, 3.5 * zs, 0, Math.PI * 2);
+            this.ctx.fill();
+            this.ctx.restore();
+          }
+        } else if (type === 'nick') {
+          // Pointy Fox Ears
+          for (const side of [-1, 1]) {
+            this.ctx.fillStyle = furMain;
+            this.ctx.beginPath();
+            this.ctx.moveTo(side * 6 * zs, headY - headR + 4 * zs);
+            this.ctx.lineTo(side * 19 * zs, headY - headR - 18 * zs);
+            this.ctx.lineTo(side * 20 * zs, headY - headR + 10 * zs);
+            this.ctx.closePath();
+            this.ctx.fill(); this.ctx.stroke();
+            this.ctx.fillStyle = '#1E293B';
+            this.ctx.beginPath();
+            this.ctx.arc(side * 18 * zs, headY - headR - 15 * zs, 3 * zs, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        } else if (type === 'bogo') {
+          // Curved Buffalo Horns
+          for (const side of [-1, 1]) {
+            this.ctx.fillStyle = '#1E293B';
+            this.ctx.beginPath();
+            this.ctx.moveTo(side * 14 * zs, headY - 8 * zs);
+            this.ctx.quadraticCurveTo(side * 34 * zs, headY - 14 * zs, side * 24 * zs, headY - 30 * zs);
+            this.ctx.quadraticCurveTo(side * 22 * zs, headY - 16 * zs, side * 12 * zs, headY - 14 * zs);
+            this.ctx.closePath();
+            this.ctx.fill(); this.ctx.stroke();
+          }
+        } else if (type === 'clawhauser') {
+          // Round Cheetah Ears
+          for (const side of [-1, 1]) {
+            this.ctx.fillStyle = furMain;
+            this.ctx.beginPath();
+            this.ctx.arc(side * 15 * zs, headY - headR + 4 * zs, 7 * zs, 0, Math.PI * 2);
+            this.ctx.fill(); this.ctx.stroke();
+            this.ctx.fillStyle = '#78350F';
+            this.ctx.beginPath();
+            this.ctx.arc(side * 15 * zs, headY - headR + 4 * zs, 3.5 * zs, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        } else if (type === 'gazelle') {
+          // Golden Blonde Hair & Graceful Gazelle Horns
+          this.ctx.fillStyle = '#FDE047';
+          this.ctx.beginPath();
+          this.ctx.ellipse(-14 * zs, headY + 4 * zs, 9 * zs, 18 * zs, 0.2, 0, Math.PI * 2);
+          this.ctx.ellipse(14 * zs, headY + 4 * zs, 9 * zs, 18 * zs, -0.2, 0, Math.PI * 2);
+          this.ctx.fill();
+          for (const side of [-1, 1]) {
+            this.ctx.strokeStyle = '#78350F';
+            this.ctx.lineWidth = 3.5 * zs;
+            this.ctx.beginPath();
+            this.ctx.moveTo(side * 6 * zs, headY - headR + 4 * zs);
+            this.ctx.quadraticCurveTo(side * 16 * zs, headY - headR - 18 * zs, side * 8 * zs, headY - headR - 26 * zs);
+            this.ctx.stroke();
+          }
+          this.ctx.strokeStyle = '#0F172A';
+          this.ctx.lineWidth = 2 * zs;
+        } else if (type === 'flash') {
+          // Small Round Sloth Ears
+          for (const side of [-1, 1]) {
+            this.ctx.fillStyle = furMain;
+            this.ctx.beginPath();
+            this.ctx.arc(side * 16 * zs, headY - 6 * zs, 6 * zs, 0, Math.PI * 2);
+            this.ctx.fill(); this.ctx.stroke();
+          }
+        }
+
+        // Main Head
+        this.ctx.fillStyle = furMain;
+        this.ctx.beginPath();
+        this.ctx.arc(0, headY, headR, 0, Math.PI * 2);
+        this.ctx.fill(); this.ctx.stroke();
+
+        // Cream/Light Face Mask & Muzzle
+        this.ctx.fillStyle = furLight;
+        if (type === 'flash') {
+          this.ctx.beginPath();
+          this.ctx.ellipse(0, headY + 1 * zs, headR * 0.85, headR * 0.72, 0, 0, Math.PI * 2);
+          this.ctx.fill();
+          // Signature dark brown sloth eye patches
+          this.ctx.fillStyle = '#78350F';
+          this.ctx.beginPath();
+          this.ctx.ellipse(-7 * zs, headY - 2 * zs, 5.5 * zs, 3.8 * zs, 0.25, 0, Math.PI * 2);
+          this.ctx.ellipse(7 * zs, headY - 2 * zs, 5.5 * zs, 3.8 * zs, -0.25, 0, Math.PI * 2);
+          this.ctx.fill();
+        } else {
+          this.ctx.beginPath();
+          this.ctx.ellipse(0, headY + 6 * zs, headR * 0.68, headR * 0.45, 0, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // Friendly Eyes
+        const eyeColor = (type === 'judy') ? '#7C3AED' : ((type === 'nick') ? '#15803D' : '#1E293B');
+        for (const side of [-1, 1]) {
+          this.ctx.fillStyle = '#FFFFFF';
+          this.ctx.beginPath();
+          this.ctx.arc(side * 6.8 * zs, headY - 2.5 * zs, 4.4 * zs, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.fillStyle = eyeColor;
+          this.ctx.beginPath();
+          this.ctx.arc(side * 6.8 * zs, headY - 2.5 * zs, 2.6 * zs, 0, Math.PI * 2);
+          this.ctx.fill();
+          // Eye sparkle
+          this.ctx.fillStyle = '#FFFFFF';
+          this.ctx.beginPath();
+          this.ctx.arc(side * 6.8 * zs - 1 * zs, headY - 3.5 * zs, 1 * zs, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+
+        // Cute Cheetah Spots for Clawhauser
+        if (type === 'clawhauser') {
+          this.ctx.fillStyle = '#78350F';
+          for (const sp of [[-12, -8], [12, -8], [-13, 3], [13, 3]]) {
+            this.ctx.beginPath();
+            this.ctx.arc(sp[0] * zs, headY + sp[1] * zs, 2.2 * zs, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        }
+
+        // Cute Nose & Happy Smile
+        this.ctx.fillStyle = (type === 'judy') ? '#F472B6' : '#1E293B';
+        this.ctx.beginPath();
+        this.ctx.ellipse(0, headY + 3.5 * zs, 3.6 * zs, 2.4 * zs, 0, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        this.ctx.strokeStyle = '#1E293B';
+        this.ctx.lineWidth = 1.8 * zs;
+        this.ctx.beginPath();
+        this.ctx.arc(0, headY + 6 * zs, 5.5 * zs, 0.15 * Math.PI, 0.85 * Math.PI);
+        this.ctx.stroke();
+
+        // 7. ZPD STAR ANSWER SIGNBOARD (Positioned at waist/legs so full face stays clearly visible!)
+        const plaqueW = z.plaqueW || Math.max(92, z.textWidth + 28);
+        const plaqueH = 34;
+        const plaqueCenterY = -28 * zs;
+        const plaqueX = -plaqueW / 2;
+        const plaqueY = plaqueCenterY - (plaqueH / 2);
+
+        this.ctx.save();
+        const cardGrad = this.ctx.createLinearGradient(0, plaqueY, 0, plaqueY + plaqueH);
+        cardGrad.addColorStop(0, isHovered ? '#1E3A8A' : '#0F172A');
+        cardGrad.addColorStop(1, '#1E293B');
+        this.ctx.fillStyle = cardGrad;
+
+        this.ctx.strokeStyle = isHovered ? '#38BDF8' : '#F59E0B';
+        this.ctx.lineWidth = isHovered ? 3 : 2.2;
+        this.ctx.shadowBlur = isHovered ? 14 : 6;
+        this.ctx.shadowColor = isHovered ? '#38BDF8' : 'rgba(15, 23, 42, 0.6)';
+
+        this.ctx.beginPath();
+        if (this.ctx.roundRect) {
+          this.ctx.roundRect(plaqueX, plaqueY, plaqueW, plaqueH, 10);
+        } else {
+          this.ctx.rect(plaqueX, plaqueY, plaqueW, plaqueH);
+        }
+        this.ctx.fill();
+        this.ctx.stroke();
+
+        // Cute Character Paws Holding Signboard Sides
+        this.ctx.shadowBlur = 0;
+        this.ctx.fillStyle = furLight;
+        this.ctx.beginPath();
+        this.ctx.arc(plaqueX + 7, plaqueY + 3, 4.8 * zs, 0, Math.PI * 2);
+        this.ctx.arc(plaqueX + plaqueW - 7, plaqueY + 3, 4.8 * zs, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // Crisp 22px / 18px Option Answer Text
+        const fontSize = z.text.length > 5 ? 18 : 22;
+        this.ctx.font = `bold ${fontSize}px "Noto Sans TC", sans-serif`;
+        this.ctx.fillStyle = isHovered ? '#FDE047' : '#FFFFFF';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.shadowBlur = 6;
+        this.ctx.shadowColor = '#000000';
+        this.ctx.fillText(z.text, 0, plaqueCenterY);
+        this.ctx.restore();
+
+        // 8. Friendly Lock-On Corner Brackets
+        if (isHovered) {
+          const hw = Math.max((plaqueW / 2) + 14, 52 * zs);
+          const topY = headY - headR - 14;
+          const botY = plaqueY + plaqueH + 6;
+          const bLen = 14;
+          this.ctx.save();
+          this.ctx.strokeStyle = '#F97316';
+          this.ctx.lineWidth = 3;
+          this.ctx.beginPath();
+          this.ctx.moveTo(-hw, topY + bLen); this.ctx.lineTo(-hw, topY); this.ctx.lineTo(-hw + bLen, topY);
+          this.ctx.moveTo(hw, topY + bLen); this.ctx.lineTo(hw, topY); this.ctx.lineTo(hw - bLen, topY);
+          this.ctx.moveTo(-hw, botY - bLen); this.ctx.lineTo(-hw, botY); this.ctx.lineTo(-hw + bLen, botY);
+          this.ctx.moveTo(hw, botY - bLen); this.ctx.lineTo(hw, botY); this.ctx.lineTo(hw - bLen, botY);
+          this.ctx.stroke();
+          this.ctx.fillStyle = '#EA580C';
+          this.ctx.font = '900 11px "Orbitron", sans-serif';
+          this.ctx.textAlign = 'center';
+          this.ctx.fillText('[ ZPD LOCK ]', 0, botY + 16);
+          this.ctx.restore();
+        }
+
+        this.ctx.restore();
+      }
+
+      drawCarrotPen(w, h) {
+        const penBaseX = w * 0.58;
+        const penBaseY = h + 12 + this.gun.recoil * 0.7;
+        const dx = this.crosshair.x - penBaseX;
+        const dy = this.crosshair.y - (h - 70);
+        const aimAngle = Math.max(-0.25, Math.min(0.25, Math.atan2(dx, -dy) * 0.5));
+
+        this.ctx.save();
+        this.ctx.translate(penBaseX, penBaseY);
+        this.ctx.rotate(aimAngle);
+        this.gun.recoil *= 0.82;
+
+        // Judy's Carrot Recorder Pen Body (Orange Tapered Carrot)
+        this.ctx.fillStyle = '#F97316';
+        this.ctx.strokeStyle = '#C2410C';
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        this.ctx.moveTo(-16, 15);
+        this.ctx.lineTo(-9, -76);
+        this.ctx.quadraticCurveTo(0, -86, 9, -76);
+        this.ctx.lineTo(16, 15);
+        this.ctx.closePath();
+        this.ctx.fill();
+        this.ctx.stroke();
+
+        // Carrot Ridges
+        this.ctx.strokeStyle = '#EA580C';
+        this.ctx.lineWidth = 2;
+        for (const ry of [-60, -42, -24]) {
+          this.ctx.beginPath();
+          this.ctx.moveTo(-7, ry);
+          this.ctx.lineTo(7, ry);
+          this.ctx.stroke();
+        }
+
+        // Green Carrot Leaf Plume at Tip
+        this.ctx.fillStyle = '#22C55E';
+        this.ctx.beginPath();
+        this.ctx.ellipse(-6, -88, 4, 12, -0.35, 0, Math.PI * 2);
+        this.ctx.ellipse(0, -92, 4.5, 14, 0, 0, Math.PI * 2);
+        this.ctx.ellipse(6, -88, 4, 12, 0.35, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // Silver Recorder Button
+        this.ctx.fillStyle = '#E2E8F0';
+        this.ctx.beginPath();
+        this.ctx.arc(0, -32, 6, 0, Math.PI * 2);
+        this.ctx.fill();
+        this.ctx.fillStyle = '#38BDF8';
+        this.ctx.beginPath();
+        this.ctx.arc(0, -32, 3.5, 0, Math.PI * 2);
+        this.ctx.fill();
+
+        // Cheerful Star Sparkle Flash when Firing
+        if (this.gun.muzzleFlash > 0) {
+          this.ctx.save();
+          this.ctx.fillStyle = '#FDE047';
+          this.ctx.shadowBlur = 18;
+          this.ctx.shadowColor = '#FACC15';
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3;
+            this.ctx.beginPath();
+            this.ctx.arc(Math.cos(ang) * 18, -98 + Math.sin(ang) * 18, 6, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+          this.ctx.restore();
+          this.gun.muzzleFlash--;
+        }
+
+        this.ctx.restore();
+      }
+
+      drawZootopiaTimeupFlash(w, h, alpha) {
+        this.ctx.save();
+        this.ctx.fillStyle = `rgba(251, 191, 36, ${alpha * 0.28})`;
+        this.ctx.fillRect(0, 0, w, h);
+        this.ctx.fillStyle = `rgba(249, 115, 22, ${alpha * 0.85})`;
+        this.ctx.font = '900 44px "Noto Sans TC", sans-serif';
+        this.ctx.textAlign = 'center';
+        this.ctx.textBaseline = 'middle';
+        this.ctx.fillText('🐾', w * 0.5, h * 0.5);
+        this.ctx.restore();
+      }
+
       drawArcadeCrosshair() {
         const cx = this.crosshair.x;
         const cy = this.crosshair.y;
         if (cx <= 0 || cy <= 0) return;
 
         const isLocked = this.crosshair.isHovering;
-        const mainColor = isLocked ? '#EF4444' : '#00F5D4';
+        const mainColor = (this.theme === 'zootopia')
+          ? (isLocked ? '#F97316' : '#0284C7')
+          : (isLocked ? '#EF4444' : '#00F5D4');
 
         this.ctx.save();
         this.ctx.translate(cx, cy);
@@ -6249,8 +7017,10 @@ drawFirstPersonGun(w, h) {
 
         const mechaCard = document.getElementById('mode-card-mecha');
         const fpsCard = document.getElementById('mode-card-fps');
+        const zooCard = document.getElementById('mode-card-zootopia');
         if (mechaCard) mechaCard.classList.toggle('selected', type === 'mecha');
         if (fpsCard) fpsCard.classList.toggle('selected', type === 'fps');
+        if (zooCard) zooCard.classList.toggle('selected', type === 'zootopia');
 
         const brandIcon = document.getElementById('brand-icon');
         const brandTitle = document.getElementById('brand-title');
@@ -6261,7 +7031,18 @@ drawFirstPersonGun(w, h) {
         const armorLabel = document.getElementById('armor-gauge-text-label');
         const controlsHint = document.getElementById('combat-controls-hint');
 
-        if (type === 'fps') {
+        if (type === 'zootopia') {
+          if (brandIcon) brandIcon.textContent = '🐰';
+          if (brandTitle) brandTitle.textContent = '動物方城市・哈茱蒂出任務';
+          if (brandSub) brandSub.textContent = '第一人稱 3D 動物夥伴互動・紅蘿蔔筆點名答題・可愛不嚇人';
+          if (heroPilot) heroPilot.textContent = '🐰';
+          if (heroTitle) heroTitle.textContent = '哈茱蒂與動物夥伴準備好了！快樂闖關！';
+          if (heroDesc) heroDesc.textContent = '3D 動物方城市夥伴拿著答案牌跑過來囉！用紅蘿蔔筆點選正確答案，三次機會由警徽能量呈現！';
+          if (armorLabel) armorLabel.textContent = '🛡️ 警徽能量';
+          if (controlsHint) controlsHint.textContent = '🎯 任務指令：直接「點選/觸控」拿著正確答案牌子的動物夥伴！答對立即歡呼跳關！';
+          this.fpsEngine.setTheme('zootopia');
+          this.currentEngine = this.fpsEngine;
+        } else if (type === 'fps') {
           if (brandIcon) brandIcon.textContent = '🧟';
           if (brandTitle) brandTitle.textContent = '死亡鬼屋・特警除殭';
           if (brandSub) brandSub.textContent = '第一人稱 FPS 光線槍・3D 殭屍直撲逼近・爆頭除殭';
@@ -6270,6 +7051,7 @@ drawFirstPersonGun(w, h) {
           if (heroDesc) heroDesc.textContent = '第一人稱 3D 殭屍步步逼近！瞄準殭屍胸前答案開火！三次抓傷機會由防彈血條呈現！';
           if (armorLabel) armorLabel.textContent = '🛡️ 特警防彈衣';
           if (controlsHint) controlsHint.textContent = '🎯 射擊指令：瞄準並直接「點選/觸控」畫面上逼近的殭屍開火爆頭！答對立即自動跳關！';
+          this.fpsEngine.setTheme('zombie');
           this.currentEngine = this.fpsEngine;
         } else {
           if (brandIcon) brandIcon.textContent = '🚀';
@@ -6548,7 +7330,12 @@ drawFirstPersonGun(w, h) {
       }
 
       mascotCheer() {
-        if (this.gameType === 'fps') {
+        if (this.gameType === 'zootopia') {
+          if (this.sfx && this.sfx.bubblePop) {
+            try { this.sfx.bubblePop(); } catch (e) {}
+          }
+          this.showToast('🐰 哈茱蒂與胡尼克向你揮手！動物方城市闖關準備出發！');
+        } else if (this.gameType === 'fps') {
           if (this.sfx && this.sfx.gunshot) {
             try { this.sfx.gunshot(); } catch (e) {}
           }
@@ -6562,6 +7349,10 @@ drawFirstPersonGun(w, h) {
       }
 
       toggleGrade(g) {
+        if (g > 2 || g < 1) {
+          this.showToast('🔒 三～六年級目前暫未開放，請先選擇一～二年級！');
+          return;
+        }
         try { if (this.sfx) this.sfx.click(); } catch (e) {}
         if (this.selectedGrades.has(g)) {
           if (this.selectedGrades.size === 1) {
@@ -6576,12 +7367,14 @@ drawFirstPersonGun(w, h) {
       }
 
       setGradePreset(preset) {
+        if (preset !== 'low') {
+          this.showToast('🔒 三～六年級目前暫未開放，請先選擇一～二年級！');
+          return;
+        }
         try { if (this.sfx) this.sfx.click(); } catch (e) {}
         this.selectedGrades.clear();
-        if (preset === 'low') { this.selectedGrades.add(1); this.selectedGrades.add(2); }
-        else if (preset === 'mid') { this.selectedGrades.add(3); this.selectedGrades.add(4); }
-        else if (preset === 'high') { this.selectedGrades.add(5); this.selectedGrades.add(6); }
-        else if (preset === 'all') { for (let i = 1; i <= 6; i++) this.selectedGrades.add(i); }
+        this.selectedGrades.add(1);
+        this.selectedGrades.add(2);
         this.updateGradeChips();
       }
 
@@ -6624,7 +7417,15 @@ drawFirstPersonGun(w, h) {
         // Switch active engine
         this.battleEngine.stop();
         this.fpsEngine.stop();
-        this.currentEngine = (this.gameType === 'fps') ? this.fpsEngine : this.battleEngine;
+        if (this.gameType === 'zootopia') {
+          this.fpsEngine.setTheme('zootopia');
+          this.currentEngine = this.fpsEngine;
+        } else if (this.gameType === 'fps') {
+          this.fpsEngine.setTheme('zombie');
+          this.currentEngine = this.fpsEngine;
+        } else {
+          this.currentEngine = this.battleEngine;
+        }
         this.currentEngine.lives = 3;
         this.currentEngine.onHitTarget = (idx, isCorrect) => this.onTargetLaserHit(idx, isCorrect);
         this.currentEngine.onCollision = () => this.onDroneCollisionCrash();
@@ -6865,22 +7666,25 @@ drawFirstPersonGun(w, h) {
         // 超時或遭到攻擊中斷連續答對次數
         this.recordQuestionAnswer(q, false);
 
-        // 記錄撞擊/撲襲錯題以供結尾複習
-        this.recordWrongQuestion(q, (this.gameType === 'fps' ? `【殭屍撲襲】超時未擊殺，特警防禦受損！` : `【敵機撞擊】超時未擊破，裝甲受損！`) + q.explanation);
+        // 記錄超時錯題以供結尾複習
+        const timeoutPrefix = (this.gameType === 'zootopia')
+          ? '【時間到】動物夥伴已經跑到終點，警徽能量 -1！'
+          : (this.gameType === 'fps' ? '【殭屍撲襲】超時未擊殺，特警防禦受損！' : '【敵機撞擊】超時未擊破，裝甲受損！');
+        this.recordWrongQuestion(q, timeoutPrefix + q.explanation);
 
         const fbBanner = document.getElementById('feedback-banner');
         fbBanner.classList.add('wrong-mode');
-        document.getElementById('fb-icon').textContent = (this.gameType === 'fps') ? '🧟' : '💥';
+        document.getElementById('fb-icon').textContent = (this.gameType === 'zootopia') ? '🐰' : ((this.gameType === 'fps') ? '🧟' : '💥');
 
         if (this.lives === 0) {
-          document.getElementById('fb-title').textContent = (this.gameType === 'fps')
-            ? '【警告】特警防線崩潰！被殭屍群包圍！'
-            : '【警告】黃武戰機裝甲耗盡！被迫緊急迫降！';
+          document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+            ? '【警徽能量歸零】本次巡邏結束，複習完再和哈茱蒂出發！'
+            : (this.gameType === 'fps' ? '【警告】特警防線崩潰！被殭屍群包圍！' : '【警告】黃武戰機裝甲耗盡！被迫緊急迫降！');
           document.getElementById('fb-desc').textContent = `${q.explanation}`;
         } else {
-          document.getElementById('fb-title').textContent = (this.gameType === 'fps')
-            ? `【撲襲警報】遭到殭屍爪擊重創！剩餘防禦：${this.lives}/3！`
-            : `【撞擊警報】機體遭到撞擊！剩餘裝甲：${this.lives}/3！`;
+          document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+            ? `【時間到囉】動物夥伴跑到終點啦！剩餘警徽：${this.lives}/3！`
+            : (this.gameType === 'fps' ? `【撲襲警報】遭到殭屍爪擊重創！剩餘防禦：${this.lives}/3！` : `【撞擊警報】機體遭到撞擊！剩餘裝甲：${this.lives}/3！`);
           document.getElementById('fb-desc').textContent = `正確答案是：【${q.options[q.answer]}】。即將進入下一關...`;
         }
 
@@ -6912,8 +7716,8 @@ drawFirstPersonGun(w, h) {
             this.recordWrongQuestion(q, `【曾答錯 ${this.currentWaveErrors} 次】經再次射擊後擊破！${q.explanation}`);
           }
 
-          if (this.gameType === 'fps') {
-            // Gunshot played on trigger pull; play crisp confirmation chime 110ms later with zero overlap
+          if (this.gameType === 'fps' || this.gameType === 'zootopia') {
+            // Audio fired on tap; play crisp confirmation chime 110ms later with zero overlap
             setTimeout(() => {
               if (this.sfx && this.sfx.hitChime) this.sfx.hitChime();
             }, 110);
@@ -6929,9 +7733,13 @@ drawFirstPersonGun(w, h) {
 
           const fbBanner = document.getElementById('feedback-banner');
           fbBanner.classList.remove('wrong-mode');
-          document.getElementById('fb-icon').textContent = (this.gameType === 'fps') ? '🎯' : '💥';
+          document.getElementById('fb-icon').textContent = (this.gameType === 'zootopia') ? '🌟' : ((this.gameType === 'fps') ? '🎯' : '💥');
 
-          if (this.gameType === 'fps') {
+          if (this.gameType === 'zootopia') {
+            document.getElementById('fb-title').textContent = this.combo >= 3
+              ? `超級警官連擊！COMBO x${this.combo}！`
+              : '太棒了！動物夥伴歡呼答對！';
+          } else if (this.gameType === 'fps') {
             document.getElementById('fb-title').textContent = this.combo >= 3
               ? `特警連環爆頭！COMBO x${this.combo}！`
               : '殭屍擊斃！精準爆頭除殭！';
@@ -6972,8 +7780,8 @@ drawFirstPersonGun(w, h) {
           this.recordQuestionAnswer(q, false);
 
           if (this.currentWaveErrors < 2) {
-            if (this.gameType === 'fps') {
-              // Play deflect cue 120ms after gunshot so wrong-target shots give clear feedback
+            if (this.gameType === 'fps' || this.gameType === 'zootopia') {
+              // Play deflect cue 120ms after tap so wrong-target shots give clear feedback
               setTimeout(() => {
                 if (this.sfx && this.sfx.deflect) this.sfx.deflect();
               }, 120);
@@ -6981,9 +7789,11 @@ drawFirstPersonGun(w, h) {
               this.sfx.deflect();
             }
             this.currentEngine.triggerShake();
-            this.showToast((this.gameType === 'fps')
-              ? '⚠️ 射錯殭屍！殭屍持續逼近中，請瞄準其他殭屍開火！'
-              : '⚠️ 射錯目標！敵機持續逼近中，請直接點選畫面上其他目標！');
+            this.showToast((this.gameType === 'zootopia')
+              ? '💡 這個答案牌不對喔！動物夥伴還在靠近，快點選其他夥伴！'
+              : ((this.gameType === 'fps')
+                ? '⚠️ 射錯殭屍！殭屍持續逼近中，請瞄準其他殭屍開火！'
+                : '⚠️ 射錯目標！敵機持續逼近中，請直接點選畫面上其他目標！'));
           } else {
             this.isWaveAnswered = true;
             this.stopTimer();
@@ -6993,26 +7803,35 @@ drawFirstPersonGun(w, h) {
             this.currentEngine.lives = this.lives;
             if (this.currentEngine.fighter) this.currentEngine.fighter.hitFlash = 25;
             this.currentEngine.triggerShake();
-            if (this.gameType === 'fps' && this.fpsEngine.triggerClawSlash) {
+            if ((this.gameType === 'fps' || this.gameType === 'zootopia') && this.fpsEngine.triggerClawSlash) {
               this.fpsEngine.triggerClawSlash();
             }
-            this.sfx.collisionCrash();
+            if (this.gameType === 'zootopia') {
+              this.sfx.deflect();
+            } else {
+              this.sfx.collisionCrash();
+            }
             this.updateHUDStats();
 
-            this.recordWrongQuestion(q, (this.gameType === 'fps' ? '【答錯 2 次】特警防禦被破，裝甲扣減 -1！' : '【答錯 2 次】該關防衛失敗，裝甲扣減 -1！') + q.explanation);
+            const wrong2Prefix = (this.gameType === 'zootopia')
+              ? '【答錯 2 次】哈茱蒂提醒再看一次題目喔，警徽能量 -1！'
+              : (this.gameType === 'fps' ? '【答錯 2 次】特警防禦被破，裝甲扣減 -1！' : '【答錯 2 次】該關防衛失敗，裝甲扣減 -1！');
+            this.recordWrongQuestion(q, wrong2Prefix + q.explanation);
 
             const fbBanner = document.getElementById('feedback-banner');
             fbBanner.classList.add('wrong-mode');
-            document.getElementById('fb-icon').textContent = (this.gameType === 'fps') ? '🧟' : '🛡️';
+            document.getElementById('fb-icon').textContent = (this.gameType === 'zootopia') ? '🐰' : ((this.gameType === 'fps') ? '🧟' : '🛡️');
 
             if (this.lives === 0) {
-              document.getElementById('fb-title').textContent = (this.gameType === 'fps')
-                ? '【警告】特警防禦耗盡！體力不支被迫撤退！'
-                : '【警告】黃武戰機裝甲耗盡！被迫緊急迫降！';
+              document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+                ? '【警徽能量歸零】巡邏暫告一段落，複習錯題再出發！'
+                : (this.gameType === 'fps' ? '【警告】特警防禦耗盡！體力不支被迫撤退！' : '【警告】黃武戰機裝甲耗盡！被迫緊急迫降！');
             } else {
-              document.getElementById('fb-title').textContent = (this.gameType === 'fps')
-                ? `【答錯 2 次】特警防禦被破！裝甲扣減 -1 (剩餘：${this.lives}/3)！`
-                : `【答錯 2 次】該關防衛失敗！裝甲扣減 -1 (剩餘：${this.lives}/3)！`;
+              document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+                ? `【答錯 2 次】哈茱蒂提醒再看仔細喔！警徽能量 -1 (剩餘：${this.lives}/3)！`
+                : (this.gameType === 'fps'
+                  ? `【答錯 2 次】特警防禦被破！裝甲扣減 -1 (剩餘：${this.lives}/3)！`
+                  : `【答錯 2 次】該關防衛失敗！裝甲扣減 -1 (剩餘：${this.lives}/3)！`);
             }
             document.getElementById('fb-desc').textContent = `正確答案是：【${q.options[q.answer]}】。即將進入下一關...`;
             fbBanner.style.display = 'flex';
@@ -7144,26 +7963,40 @@ drawFirstPersonGun(w, h) {
         const subEl = document.getElementById('res-subtitle');
 
         if (isDefeated) {
-          trophyEl.textContent = (this.gameType === 'fps') ? '🧟' : '💥';
-          titleEl.textContent = (this.gameType === 'fps') ? '特警防線失守！撤離鬼屋！' : '黃武機體受損！迫降撤退！';
-          subEl.textContent = (this.gameType === 'fps') ? '三次防護耐受已耗盡，檢討錯題後再戰！' : '三次裝甲耐受已耗盡，檢討錯題後再戰！';
-          this.sfx.collisionCrash();
+          trophyEl.textContent = (this.gameType === 'zootopia') ? '🐰' : ((this.gameType === 'fps') ? '🧟' : '💥');
+          titleEl.textContent = (this.gameType === 'zootopia')
+            ? '巡邏能量用完囉！休息一下再出發！'
+            : ((this.gameType === 'fps') ? '特警防線失守！撤離鬼屋！' : '黃武機體受損！迫降撤退！');
+          subEl.textContent = (this.gameType === 'zootopia')
+            ? '別灰心，看看錯題小筆記，哈茱蒂下次陪你拿滿分！'
+            : ((this.gameType === 'fps') ? '三次防護耐受已耗盡，檢討錯題後再戰！' : '三次裝甲耐受已耗盡，檢討錯題後再戰！');
+          if (this.gameType === 'zootopia') this.sfx.deflect(); else this.sfx.collisionCrash();
         } else if (accuracy >= 90) {
           trophyEl.textContent = '🏆';
-          titleEl.textContent = (this.gameType === 'fps') ? '死亡鬼屋・特警除殭大獲全勝！' : '蒼穹紅蓮隊・特級王牌飛行員！';
-          subEl.textContent = (this.gameType === 'fps') ? '特警神射手精準爆頭，鬼屋殭屍全數肅清！' : '黃武戰機卓越迎擊！守衛星際和平！';
+          titleEl.textContent = (this.gameType === 'zootopia')
+            ? '動物方城市・金牌超級警官！'
+            : ((this.gameType === 'fps') ? '死亡鬼屋・特警除殭大獲全勝！' : '蒼穹紅蓮隊・特級王牌飛行員！');
+          subEl.textContent = (this.gameType === 'zootopia')
+            ? '哈茱蒂與胡尼克為你歡呼！動物方城市最棒的小小偵探！'
+            : ((this.gameType === 'fps') ? '特警神射手精準爆頭，鬼屋殭屍全數肅清！' : '黃武戰機卓越迎擊！守衛星際和平！');
           this.sfx.fanfare();
           this.confetti.fire(120);
         } else if (accuracy >= 60) {
           trophyEl.textContent = '🎖️';
-          titleEl.textContent = (this.gameType === 'fps') ? '鬼屋除殭任務順利達成！' : '防衛任務圓滿達成！';
-          subEl.textContent = (this.gameType === 'fps') ? `成功擊退多數殭屍，剩餘防禦：${this.lives}/3！` : `成功擊退敵方機群，剩餘裝甲：${this.lives}/3！`;
+          titleEl.textContent = (this.gameType === 'zootopia')
+            ? '動物方城市巡邏任務成功！'
+            : ((this.gameType === 'fps') ? '鬼屋除殭任務順利達成！' : '防衛任務圓滿達成！');
+          subEl.textContent = (this.gameType === 'zootopia')
+            ? `表現很棒喔！剩餘警徽能量：${this.lives}/3！`
+            : ((this.gameType === 'fps') ? `成功擊退多數殭屍，剩餘防禦：${this.lives}/3！` : `成功擊退敵方機群，剩餘裝甲：${this.lives}/3！`);
           this.sfx.fanfare();
           this.confetti.fire(60);
         } else {
-          trophyEl.textContent = (this.gameType === 'fps') ? '🧟' : '🛸';
-          titleEl.textContent = (this.gameType === 'fps') ? '除殭結束！累積實戰經驗！' : '任務結束！累積實戰數據！';
-          subEl.textContent = '別氣餒，複習錯題記錄，下次必定全數擊破！';
+          trophyEl.textContent = (this.gameType === 'zootopia') ? '🐰' : ((this.gameType === 'fps') ? '🧟' : '🛸');
+          titleEl.textContent = (this.gameType === 'zootopia')
+            ? '巡邏結束！哈茱蒂為你加油！'
+            : ((this.gameType === 'fps') ? '除殭結束！累積實戰經驗！' : '任務結束！累積實戰數據！');
+          subEl.textContent = '別氣餒，複習錯題記錄，下次必定全數過關！';
           this.sfx.deflect();
         }
 
@@ -7364,7 +8197,7 @@ drawFirstPersonGun(w, h) {
       }
       const eDesc = document.querySelector('.subject-btn.english .sub-desc');
       if (eDesc) {
-        eDesc.textContent = `動態讀取雲端題庫最新 ${eCount} 題生活單字！`;
+        eDesc.textContent = `(建置中) 目前雲端已收錄 ${eCount} 題・持續擴充中！`;
       }
     }
 

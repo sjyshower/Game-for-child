@@ -61,11 +61,11 @@
       touch-action: manipulation;
     }
 
-    button, .mode-card, .grade-chip, .count-chip, .timer-chip, .subject-btn, .preset-pill, .user-chip {
+    button, .mode-card, .grade-chip, .count-chip, .timer-chip, .math-type-chip, .subject-btn, .preset-pill, .user-chip {
       touch-action: manipulation;
     }
 
-    button:active, .mode-card:active, .grade-chip:active, .count-chip:active, .timer-chip:active, .subject-btn:active, .preset-pill:active, .user-chip:active {
+    button:active, .mode-card:active, .grade-chip:active, .count-chip:active, .timer-chip:active, .math-type-chip:active, .subject-btn:active, .preset-pill:active, .user-chip:active {
       transform: scale(0.96);
     }
 
@@ -465,6 +465,69 @@
     .sub-icon { font-size: 32px; }
     .sub-title { font-size: 16px; font-weight: 900; color: white; }
     .sub-desc { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+
+    /* Math Quiz Type Selector */
+    .math-type-box {
+      background: rgba(155, 93, 229, 0.08);
+      border: 1.5px solid rgba(155, 93, 229, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .math-type-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #D8B4FE;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .math-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .math-type-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      min-height: 58px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .math-type-chip:hover {
+      border-color: #9B5DE5;
+      transform: translateY(-2px);
+    }
+    .math-type-chip.selected {
+      background: rgba(155, 93, 229, 0.24);
+      border-color: #C084FC;
+      box-shadow: 0 0 12px rgba(155, 93, 229, 0.45);
+    }
+    .math-type-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .math-type-chip.selected .math-type-title {
+      color: #E9D5FF;
+    }
+    .math-type-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+    }
+    .math-type-chip.selected .math-type-sub {
+      color: #DDD6FE;
+    }
 
     /* ==========================================================
        ARENA SCREEN: SOUKYUGURENTAI HORIZONTAL SHOOTER
@@ -1575,6 +1638,12 @@
       .game-mode-grid {
         grid-template-columns: 1fr;
       }
+      .math-type-chip {
+        padding: 8px 4px;
+      }
+      .math-type-title {
+        font-size: 13px;
+      }
       .arena-card {
         padding: 10px;
         gap: 8px;
@@ -2086,6 +2155,27 @@
             <span>第四步：選擇戰場科目並發動黃武出擊</span>
           </div>
 
+          <div class="math-type-box">
+            <div class="math-type-label">
+              <span>🔢</span>
+              <span>數學測驗題型選擇（套用於「數學能量砲」與「全域大混戰」）：</span>
+            </div>
+            <div class="math-type-grid">
+              <div class="math-type-chip" data-math-type="multiply" onclick="game.setMathType('multiply')">
+                <div class="math-type-title">✖️ 乘法</div>
+                <div class="math-type-sub">九九乘法隨機</div>
+              </div>
+              <div class="math-type-chip" data-math-type="addsub" onclick="game.setMathType('addsub')">
+                <div class="math-type-title">➕➖ 加減法</div>
+                <div class="math-type-sub">二位數加減 ≤100</div>
+              </div>
+              <div class="math-type-chip selected" data-math-type="mixed" onclick="game.setMathType('mixed')">
+                <div class="math-type-title">🔀 混合</div>
+                <div class="math-type-sub">乘法＋加減法</div>
+              </div>
+            </div>
+          </div>
+
           <div class="subject-grid">
             <div class="subject-btn chinese" onclick="game.startCombat('chinese')">
               <span class="sub-icon">📖</span>
@@ -2107,7 +2197,7 @@
               <span class="sub-icon">🔢</span>
               <div>
                 <div class="sub-title">數學能量砲</div>
-                <div class="sub-desc">速算・九九乘法・幾何・生活速率</div>
+                <div class="sub-desc" id="math-subject-desc">目前題型：【混合】九九乘法＋二位數加減法（總和 ≤ 100）</div>
               </div>
             </div>
 
@@ -3766,17 +3856,99 @@
       return [];
     }
 
-    function generateDynamicQuestion(grade, subjectKey) {
+    function buildUniqueMathOptions(ans, candidateOffsets, minVal, maxVal) {
+      const opts = [String(ans)];
+      const seen = new Set(opts);
+      const offsets = [...candidateOffsets];
+      for (let i = offsets.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [offsets[i], offsets[j]] = [offsets[j], offsets[i]];
+      }
+      for (const offset of offsets) {
+        if (opts.length >= 3) break;
+        const val = ans + offset;
+        if (val >= minVal && val <= maxVal && val !== ans && !seen.has(String(val))) {
+          seen.add(String(val));
+          opts.push(String(val));
+        }
+      }
+      for (let d = 1; opts.length < 3 && d <= 100; d++) {
+        for (const val of [ans + d, ans - d]) {
+          if (opts.length >= 3) break;
+          if (val >= minVal && val <= maxVal && val !== ans && !seen.has(String(val))) {
+            seen.add(String(val));
+            opts.push(String(val));
+          }
+        }
+      }
+      return opts;
+    }
+
+    function generateDynamicQuestion(grade, subjectKey, mathType = 'mixed') {
       if (subjectKey === 'math') {
-        const a = Math.floor(Math.random() * 8) + 2;
-        const b = Math.floor(Math.random() * 8) + 2;
-        const ans = a * b;
-        return {
-          grade: grade, subject: "數學", subjectKey: "math", subBadge: "九九乘法橫向砲",
-          question: `${a} × ${b} = ？`,
-          options: [`${ans}`, `${ans + a}`, `${ans - 2}`],
-          answer: 0, explanation: `九九乘法：${a} × ${b} = ${ans}！`, speechLang: "zh-TW"
-        };
+        const resolvedType = (mathType === 'multiply' || mathType === 'addsub')
+          ? mathType
+          : (Math.random() < 0.5 ? 'multiply' : 'addsub');
+
+        if (resolvedType === 'multiply') {
+          const a = Math.floor(Math.random() * 8) + 2;
+          const b = Math.floor(Math.random() * 8) + 2;
+          const ans = a * b;
+          const options = buildUniqueMathOptions(ans, [a, -a, b, -b, 2, -2, 1, -1, 3, -3], 2, 99);
+          return {
+            grade: grade, subject: "數學", subjectKey: "math", subBadge: "九九乘法",
+            question: `${a} × ${b} = ？`,
+            speakText: `${a} 乘以 ${b} 等於多少`,
+            options: options,
+            answer: 0, explanation: `九九乘法：${a} × ${b} = ${ans}！`, speechLang: "zh-TW"
+          };
+        }
+
+        const isAdd = Math.random() < 0.5;
+        if (isAdd) {
+          let a = 10, b = 10;
+          let found = false;
+          for (let attempt = 0; attempt < 60; attempt++) {
+            const candA = Math.floor(Math.random() * 81) + 10; // 10..90
+            const candB = Math.floor(Math.random() * 81) + 10; // 10..90
+            if (candA + candB <= 100) {
+              a = candA;
+              b = candB;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            a = Math.floor(Math.random() * 41) + 10; // 10..50
+            b = Math.floor(Math.random() * (100 - a - 10 + 1)) + 10;
+          }
+          const ans = a + b; // 20..100
+          const options = buildUniqueMathOptions(ans, [-10, 10, -1, 1, -2, 2, -5, 5, -9, 9, -11, 11, -3, 3], 10, 100);
+          return {
+            grade: grade, subject: "數學", subjectKey: "math", subBadge: "二位數加法",
+            question: `${a} + ${b} = ？`,
+            speakText: `${a} 加 ${b} 等於多少`,
+            options: options,
+            answer: 0, explanation: `二位數加法：${a} + ${b} = ${ans}！`, speechLang: "zh-TW"
+          };
+        } else {
+          const x = Math.floor(Math.random() * 90) + 10; // 10..99
+          let y = Math.floor(Math.random() * 90) + 10;   // 10..99
+          while (y === x) {
+            y = Math.floor(Math.random() * 90) + 10;
+          }
+          const a = Math.max(x, y);
+          const b = Math.min(x, y);
+          const ans = a - b; // 1..89
+          const options = buildUniqueMathOptions(ans, [-10, 10, -1, 1, -2, 2, -5, 5, -9, 9, -11, 11, -3, 3], 1, 99);
+          return {
+            grade: grade, subject: "數學", subjectKey: "math", subBadge: "二位數減法",
+            question: `${a} - ${b} = ？`,
+            speakText: `${a} 減 ${b} 等於多少`,
+            options: options,
+            answer: 0, explanation: `二位數減法：${a} - ${b} = ${ans}！`, speechLang: "zh-TW"
+          };
+        }
       } else if (subjectKey === 'chinese') {
         const bank = getChineseBank();
         if (bank.length > 0) {
@@ -10887,6 +11059,8 @@ drawFirstPersonGun(w, h) {
         this.questionCount = 10;
         this.timeLimitSec = 15;
         this.currentMode = 'chinese';
+        const savedMathType = SafeStorage.getItem('soukyu_math_type');
+        this.mathType = ['multiply', 'addsub', 'mixed'].includes(savedMathType) ? savedMathType : 'mixed';
 
         this.lives = 3;
         this.maxLives = 3;
@@ -10930,6 +11104,7 @@ drawFirstPersonGun(w, h) {
 
         // Initialize UI synchronously
         this.setGameType(this.gameType, false);
+        this.setMathType(this.mathType, false);
         this.updateUserUI();
       }
 
@@ -11337,6 +11512,37 @@ drawFirstPersonGun(w, h) {
         });
       }
 
+      setMathType(type, playSound = true) {
+        if (!['multiply', 'addsub', 'mixed'].includes(type)) return;
+        if (playSound && this.sfx) {
+          try { this.sfx.click(); } catch (e) {}
+        }
+        this.mathType = type;
+        SafeStorage.setItem('soukyu_math_type', type);
+        document.querySelectorAll('.math-type-chip').forEach(chip => {
+          chip.classList.toggle('selected', chip.dataset.mathType === type);
+        });
+
+        const descMap = {
+          multiply: '目前題型：【乘法】九九乘法隨機出題',
+          addsub: '目前題型：【加減法】二位數隨機加減（加總 ≤ 100）',
+          mixed: '目前題型：【混合】九九乘法＋二位數加減法（加總 ≤ 100）'
+        };
+        const mathDescEl = document.getElementById('math-subject-desc');
+        if (mathDescEl) {
+          mathDescEl.textContent = descMap[type];
+        }
+
+        if (playSound) {
+          const toastMap = {
+            multiply: '✖️ 數學題型已切換為：【乘法】九九乘法隨機',
+            addsub: '➕➖ 數學題型已切換為：【加減法】二位數加減（總和 ≤ 100）',
+            mixed: '🔀 數學題型已切換為：【混合】乘法＋二位數加減法'
+          };
+          this.showToast(toastMap[type]);
+        }
+      }
+
       formatDuration(totalSec) {
         const sec = Math.max(0, Math.floor(totalSec || 0));
         const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -11418,7 +11624,7 @@ drawFirstPersonGun(w, h) {
         if (mode === 'math' || mode === 'mixed') {
           for (let i = 0; i < 30; i++) {
             const randGrade = grades[Math.floor(Math.random() * grades.length)];
-            pool.push(generateDynamicQuestion(randGrade, 'math'));
+            pool.push(generateDynamicQuestion(randGrade, 'math', this.mathType));
           }
         }
 
@@ -11439,7 +11645,14 @@ drawFirstPersonGun(w, h) {
           const randSubject = (mode === 'mixed')
             ? ['chinese', 'english', 'math'][Math.floor(Math.random() * 3)]
             : mode;
-          q = generateDynamicQuestion(randGrade, randSubject);
+          for (let attempt = 0; attempt < 12; attempt++) {
+            const candidate = generateDynamicQuestion(randGrade, randSubject, this.mathType);
+            q = candidate;
+            const candKey = this.getQuestionKey(candidate);
+            if (!this.recentQuestionKeys.includes(candKey) && (!this.isQuestionMastered(candidate) || attempt >= 8)) {
+              break;
+            }
+          }
         }
         const key = this.getQuestionKey(q);
         this.recentQuestionKeys.push(key);
@@ -11591,14 +11804,16 @@ drawFirstPersonGun(w, h) {
 
         finalQuestions = this.shuffle(finalQuestions);
         let fallbackAttempts = 0;
-        while (finalQuestions.length < needed && fallbackAttempts < 100) {
+        const maxFallbackAttempts = Math.max(250, needed * 8);
+        while (finalQuestions.length < needed && fallbackAttempts < maxFallbackAttempts) {
           fallbackAttempts++;
           const randGrade = grades[Math.floor(Math.random() * grades.length)];
           const randSubject = (mode === 'mixed')
             ? ['chinese', 'english', 'math'][Math.floor(Math.random() * 3)]
             : mode;
-          const dynQ = generateDynamicQuestion(randGrade, randSubject);
-          if (!this.isQuestionMastered(dynQ) || fallbackAttempts > 50) {
+          const dynQ = generateDynamicQuestion(randGrade, randSubject, this.mathType);
+          const isDup = finalQuestions.some(x => x.question === dynQ.question);
+          if ((!isDup || fallbackAttempts > needed * 5) && (!this.isQuestionMastered(dynQ) || fallbackAttempts > needed * 4)) {
             finalQuestions.push(dynQ);
           }
         }
@@ -12182,6 +12397,7 @@ drawFirstPersonGun(w, h) {
           durationSec: this.endlessElapsedSec,
           bossesDefeated: this.bossesDefeated,
           subject: this.currentMode,
+          mathType: this.currentMode === 'math' ? this.mathType : null,
           gameType: this.gameType
         };
         const isNewRecord = (prevBestScore < 0 && (this.score > 0 || this.wavesCleared > 0))
@@ -12207,15 +12423,19 @@ drawFirstPersonGun(w, h) {
           return;
         }
         const subjNames = { chinese: '國語', english: '英語', math: '數學', mixed: '綜合' };
+        const mathTypeLabels = { multiply: '乘法', addsub: '加減', mixed: '混合' };
         entries.forEach((rec, idx) => {
           const row = document.createElement('div');
           row.className = 'lb-row' + (latestId && rec.id === latestId ? ' is-new' : '');
           const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `#${idx + 1}`));
+          const subjLabel = (rec.subject === 'math' && rec.mathType && mathTypeLabels[rec.mathType])
+            ? `數學(${mathTypeLabels[rec.mathType]})`
+            : (subjNames[rec.subject] || '綜合');
           row.innerHTML = `
             <div class="lb-rank">${medal}</div>
             <div>
               <strong>第 ${rec.wavesCleared || 0} 波</strong>
-              <span class="lb-meta">・${subjNames[rec.subject] || '綜合'}・連擊x${rec.maxCombo || 0}</span>
+              <span class="lb-meta">・${subjLabel}・連擊x${rec.maxCombo || 0}</span>
             </div>
             <div class="lb-score">${rec.score} PTS</div>
             <div class="lb-meta lb-hide-sm">⏱️ ${this.formatDuration(rec.durationSec)}</div>

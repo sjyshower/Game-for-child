@@ -2025,7 +2025,7 @@
               <div class="mode-icon">🐰</div>
               <div class="mode-info">
                 <div class="mode-title">動物方城市・哈茱蒂出任務</div>
-                <div class="mode-desc">可愛 3D 動物夥伴奔跑靠近・紅蘿蔔筆點名答題・溫馨不嚇人</div>
+                <div class="mode-desc">可愛 3D 動物夥伴奔跑靠近・紅蘿蔔筆點名答題・每十關電影反派 BOSS 登場</div>
               </div>
               <div class="mode-badge zootopia-badge">動物方城市 3D</div>
             </div>
@@ -4932,9 +4932,9 @@
 
       triggerClawSlash() {
         this.triggerShake();
-        if (this.theme === 'zombie' && this.bossState && this.bossState.active) {
+        if (this.bossState && this.bossState.active) {
           this.bossState.screenImpact = {
-            bossId: this.bossState.bossId || 'school_butcher',
+            bossId: this.bossState.bossId || (this.theme === 'zootopia' ? 'zoo_duke' : 'school_butcher'),
             time: 30,
             maxTime: 30
           };
@@ -5032,7 +5032,7 @@
         const p = this.approachProgress;
         const minPlaqueW = w < 520 ? 74 : 92;
 
-        if (this.theme === 'zombie' && this.bossState && this.bossState.active) {
+        if (this.bossState && this.bossState.active) {
           const bossP = Math.max(0, Math.min(1, p));
           const armor = this.bossState.armor;
           const startY = Math.min(h - 78, Math.max(h * 0.62, vpY + (h - vpY) * 0.42));
@@ -5334,16 +5334,20 @@
         }
         this.updateZombiePositions();
 
-        if (!isZoo && this.bossState && this.bossState.active) {
-          this.drawBossZombie(vpX, vpY, w, h);
+        if (this.bossState && this.bossState.active) {
+          if (isZoo) {
+            this.drawZootopiaBoss(vpX, vpY, w, h);
+          } else {
+            this.drawBossZombie(vpX, vpY, w, h);
+          }
         }
 
         for (let z of this.zombies) {
           if (!z.isHit) {
-            if (isZoo) {
-              this.drawZootopiaCharacter(z);
-            } else if (z.isBossOption) {
+            if (z.isBossOption) {
               this.drawBossOptionShield(z);
+            } else if (isZoo) {
+              this.drawZootopiaCharacter(z);
             } else {
               this.drawZombie(z);
             }
@@ -5402,12 +5406,10 @@
         }
 
         // 6.5 WEAPON BEAMS, SHOCKWAVES, BOSS COUNTER-DEFLECTS, IMPACT & CELEBRATION
-        if (!isZoo) {
-          this.drawWeaponEffects(w, h);
-          this.drawBossCounterEffects(w, h);
-          this.drawBossScreenImpact(w, h);
-          this.drawBossCelebration(w, h);
-        }
+        this.drawWeaponEffects(w, h);
+        this.drawBossCounterEffects(w, h);
+        this.drawBossScreenImpact(w, h);
+        this.drawBossCelebration(w, h);
 
         // 7. FIRST-PERSON TOOL (Carrot Recorder Pen for Zootopia, 3-Tier Light Gun for Zombie)
         if (isZoo) {
@@ -6895,7 +6897,20 @@
         return meta;
       }
 
-      getBossRoster() {
+      getZootopiaBossRoster() {
+        return [
+          { idx: 0, id: 'zoo_duke', spriteKey: 'boss_duke', icon: '🦝', name: '威斯頓公爵', attackName: '午夜嚎叫藍花彈', accent: '#3B82F6' },
+          { idx: 1, id: 'zoo_lionheart', spriteKey: 'boss_lionheart', icon: '🦁', name: '獅明德市長', attackName: '市政獅吼音波', accent: '#F59E0B' },
+          { idx: 2, id: 'zoo_bellwether', spriteKey: 'boss_bellwether', icon: '🐑', name: '楊咩咩副市長', attackName: '午夜嚎叫血清彈', accent: '#A855F7' },
+          { idx: 3, id: 'zoo_pawbert', spriteKey: 'boss_pawbert', icon: '🐾', name: '厲寶柏', attackName: '猞猁秘卷暗襲', accent: '#10B981' },
+          { idx: 4, id: 'zoo_milton', spriteKey: 'boss_milton', icon: '❄️', name: '厲彌頓', attackName: '厲氏寒冰權杖波', accent: '#38BDF8' }
+        ];
+      }
+
+      getBossRoster(themeOverride = null) {
+        if ((themeOverride || this.theme) === 'zootopia') {
+          return this.getZootopiaBossRoster();
+        }
         return [
           { idx: 0, id: 'school_butcher', icon: '🩸', name: '校園巨斧暴君', attackName: '旋轉巨斧', accent: '#FF3B00' },
           { idx: 1, id: 'mansion_knight', icon: '⚔️', name: '暗影骷髏騎士王', attackName: '冰藍劍氣斬', accent: '#00F5D4' },
@@ -6912,8 +6927,8 @@
       }
 
       getBossMetaById(bossId) {
-        const bosses = this.getBossRoster();
-        return bosses.find(b => b.id === bossId) || bosses[0];
+        const bosses = [...this.getBossRoster('zombie'), ...this.getZootopiaBossRoster()];
+        return bosses.find(b => b.id === bossId) || this.getBossRoster()[0];
       }
 
       setupBossWave(options, armor = 3, waveNum = null) {
@@ -7040,7 +7055,9 @@
             h: 8 + Math.random() * 10,
             rot: Math.random() * Math.PI,
             vrot: (Math.random() - 0.5) * 0.25,
-            color: i % 2 === 0 ? '#64748B' : '#94A3B8',
+            color: this.theme === 'zootopia'
+              ? (i % 2 === 0 ? meta.accent : '#FDE047')
+              : (i % 2 === 0 ? '#64748B' : '#94A3B8'),
             alpha: 1.0
           });
         }
@@ -9289,6 +9306,145 @@
         this.ctx.restore();
       }
 
+      drawZootopiaBoss(vpX, vpY, w, h) {
+        if (!this.bossState || !this.bossState.active) return;
+        const bs = this.bossState;
+        const armor = bs.armor;
+        const isCelebrate = bs.defeatCelebrate > 0;
+        const isDefeated = (armor <= 0);
+        const meta = bs.bossMeta || this.getBossMetaById(bs.bossId);
+        const t = Date.now() * 0.005;
+        const c = this.ctx;
+
+        c.save();
+        if (isCelebrate) {
+          c.globalAlpha = Math.max(0, Math.min(1, bs.defeatCelebrate / 45));
+        }
+
+        // Top Zootopia Boss Shield Bar
+        const barW = Math.min(w * 0.78, 360);
+        const barH = 26;
+        const barX = vpX - barW / 2;
+        const barY = 12;
+        c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        c.strokeStyle = armor <= 1 ? '#EF4444' : meta.accent;
+        c.lineWidth = 2;
+        this._bossRoundRect(barX, barY, barW, barH, 8);
+        c.fill();
+        c.stroke();
+
+        const segGap = 6;
+        const segW = (barW - 14 - segGap * 2) / 3;
+        for (let i = 0; i < 3; i++) {
+          const filled = i < armor;
+          c.fillStyle = filled ? (armor === 3 ? meta.accent : (armor === 2 ? '#F97316' : '#EF4444')) : 'rgba(255,255,255,0.14)';
+          c.fillRect(barX + 7 + i * (segW + segGap), barY + 15, segW, 7);
+        }
+        c.fillStyle = '#F8FAFC';
+        c.font = '900 11px "Noto Sans TC", sans-serif';
+        c.textAlign = 'center';
+        c.fillText(`${meta.icon} ${meta.name} BOSS  |  🛡️ 剩餘防禦 ${armor} / 3`, vpX, barY + 11);
+
+        // Position & Responsive Scale inside Zootopia Plaza
+        const bx = vpX + (bs.hitFlash > 0 ? (Math.random() - 0.5) * 14 : Math.sin(t * 0.75) * 6);
+        const footY = Math.min(h - 74, Math.max(vpY + (h - vpY) * 0.60, h * 0.74));
+        const availH = Math.max(120, footY - 48);
+        const targetH = Math.min(availH, (w < 520 ? 195 : 265) * (0.94 + this.approachProgress * 0.14));
+        const s = targetH / 184;
+
+        // Grounded Contact Shadow
+        c.save();
+        c.translate(bx, footY);
+        c.scale(1, 0.28);
+        c.fillStyle = 'rgba(15, 23, 42, 0.45)';
+        c.beginPath();
+        c.arc(0, 0, 68 * s, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        // Radial Boss Energy Aura Behind Sprite
+        const auraR = targetH * (armor <= 2 ? 0.64 : 0.54);
+        c.save();
+        const auraGrad = c.createRadialGradient(bx, footY - targetH * 0.5, auraR * 0.12, bx, footY - targetH * 0.5, auraR);
+        auraGrad.addColorStop(0, meta.accent + (armor <= 2 ? '55' : '33'));
+        auraGrad.addColorStop(0.65, meta.accent + '18');
+        auraGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = auraGrad;
+        c.beginPath();
+        c.arc(bx, footY - targetH * 0.5, auraR, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        // Launch Lunge & Idle Sway
+        let launchScale = 1.0;
+        let launchTilt = 0;
+        if (bs.launchAnim > 0) {
+          const lp = Math.sin((bs.launchAnim / 24) * Math.PI);
+          launchScale = 1 + lp * 0.08;
+          launchTilt = lp * 0.04;
+          bs.launchAnim--;
+        }
+
+        c.save();
+        c.translate(bx, footY);
+        c.rotate(Math.sin(t * 0.75) * 0.02 + launchTilt);
+        c.scale(launchScale, launchScale * (1 + Math.sin(t * 1.4) * 0.018));
+
+        if (bs.hitFlash > 0) {
+          bs.hitFlash--;
+          c.shadowBlur = 24;
+          c.shadowColor = '#FDE047';
+        }
+
+        const sprite = this.zooAssets && this.zooAssets[meta.spriteKey];
+        if (sprite && sprite._loaded && sprite.naturalWidth > 0) {
+          const targetW = targetH * (sprite.naturalWidth / sprite.naturalHeight);
+          c.drawImage(sprite, -targetW / 2, -targetH, targetW, targetH);
+        } else {
+          c.fillStyle = meta.accent;
+          c.beginPath();
+          c.arc(0, -targetH * 0.5, targetH * 0.32, 0, Math.PI * 2);
+          c.fill();
+          c.font = `bold ${Math.round(targetH * 0.3)}px sans-serif`;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(meta.icon, 0, -targetH * 0.5);
+        }
+
+        if (armor === 1 && !isDefeated) {
+          this._drawBossSparks(0, -targetH * 0.55, '#FDE047', s, 6, 3, t);
+        }
+
+        // Floating Orbiting Shield Orbs (3 -> 2 -> 1 -> 0)
+        if (!isDefeated && armor > 0) {
+          for (let i = 0; i < armor; i++) {
+            const ang = t * 1.6 + (i / Math.max(1, armor)) * Math.PI * 2;
+            const ox = Math.cos(ang) * (54 * s);
+            const oy = -targetH * 0.52 + Math.sin(ang * 1.3) * (16 * s);
+            c.save();
+            c.translate(ox, oy);
+            c.fillStyle = meta.accent;
+            c.strokeStyle = '#FFFFFF';
+            c.lineWidth = 2;
+            c.shadowBlur = 12;
+            c.shadowColor = meta.accent;
+            c.beginPath();
+            c.arc(0, 0, 10 * s, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.fillStyle = '#FFFFFF';
+            c.font = `bold ${Math.round(10 * s)}px sans-serif`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText('🛡️', 0, 0.5);
+            c.restore();
+          }
+        }
+        c.restore();
+
+        c.restore();
+      }
+
       drawBossAttackProjectileIcon(bossId, ps, t, armor, phase) {
         const c = this.ctx;
         c.save();
@@ -9309,7 +9465,106 @@
           this._drawBossSparks(0, -14 * ps, '#FDE047', ps * 0.75, 4, phase, t * 2);
         }
 
-        if (bossId === 'mansion_knight') {
+        if (bossId === 'zoo_duke') {
+          // 🦝 威斯頓公爵：發光午夜嚎叫藍花彈
+          c.save();
+          c.rotate(t * 2.1 + phase);
+          const g = c.createRadialGradient(0, 0, 4 * ps, 0, 0, 42 * ps);
+          g.addColorStop(0, '#E0F2FE');
+          g.addColorStop(0.45, 'rgba(59, 130, 246, 0.85)');
+          g.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          c.fillStyle = g;
+          c.beginPath(); c.arc(0, 0, 42 * ps, 0, Math.PI * 2); c.fill();
+          for (let i = 0; i < 6; i++) {
+            c.save();
+            c.rotate((i / 6) * Math.PI * 2);
+            c.fillStyle = i % 2 === 0 ? '#60A5FA' : '#3B82F6';
+            c.strokeStyle = '#EFF6FF';
+            c.lineWidth = 1.6 * ps;
+            c.beginPath();
+            c.ellipse(0, -24 * ps, 9 * ps, 17 * ps, 0, 0, Math.PI * 2);
+            c.fill(); c.stroke();
+            c.restore();
+          }
+          c.restore();
+        } else if (bossId === 'zoo_lionheart') {
+          // 🦁 獅明德市長：金色獅吼音波＋黃金市政徽章
+          c.save();
+          for (let r = 0; r < 2; r++) {
+            const rad = (26 + ((t * 24 + r * 14 + phase * 8) % 24)) * ps;
+            c.strokeStyle = `rgba(251, 191, 36, ${Math.max(0.15, 1 - (rad / (52 * ps)))})`;
+            c.lineWidth = 3.5 * ps;
+            c.beginPath(); c.arc(0, 0, rad, 0, Math.PI * 2); c.stroke();
+          }
+          c.rotate(Math.sin(t * 2 + phase) * 0.15);
+          c.fillStyle = '#F59E0B';
+          c.strokeStyle = '#FEF3C7';
+          c.lineWidth = 2.4 * ps;
+          c.beginPath(); c.arc(0, 0, 32 * ps, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.restore();
+        } else if (bossId === 'zoo_bellwether') {
+          // 🐑 楊咩咩副市長：午夜嚎叫紫藍血清能量泡
+          c.save();
+          const pulse = 1 + Math.sin(t * 4 + phase) * 0.08;
+          c.scale(pulse, pulse);
+          const bGrad = c.createRadialGradient(-6 * ps, -6 * ps, 4 * ps, 0, 0, 44 * ps);
+          bGrad.addColorStop(0, '#F3E8FF');
+          bGrad.addColorStop(0.35, 'rgba(168, 85, 247, 0.85)');
+          bGrad.addColorStop(0.75, 'rgba(59, 130, 246, 0.65)');
+          bGrad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+          c.fillStyle = bGrad;
+          c.beginPath(); c.arc(0, 0, 44 * ps, 0, Math.PI * 2); c.fill();
+          c.rotate(-t * 2.4 + phase);
+          c.strokeStyle = '#38BDF8';
+          c.lineWidth = 2.5 * ps;
+          c.setLineDash([10 * ps, 7 * ps]);
+          c.beginPath(); c.arc(0, 0, 34 * ps, 0, Math.PI * 2); c.stroke();
+          c.setLineDash([]);
+          c.restore();
+        } else if (bossId === 'zoo_pawbert') {
+          // 🐾 厲寶柏：翠綠猞猁利爪弧光＋秘卷徽章
+          c.save();
+          [-1, 1].forEach(dir => {
+            c.strokeStyle = '#10B981';
+            c.shadowBlur = 14 * ps;
+            c.shadowColor = '#10B981';
+            c.lineWidth = 5 * ps;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.arc(0, dir * -5 * ps, 36 * ps, dir < 0 ? Math.PI * 1.15 : Math.PI * 0.15, dir < 0 ? Math.PI * 1.85 : Math.PI * 0.85);
+            c.stroke();
+          });
+          c.rotate(t * 1.6 + phase);
+          c.fillStyle = '#065F46';
+          c.strokeStyle = '#FDE047';
+          c.lineWidth = 2.4 * ps;
+          c.fillRect(-26 * ps, -26 * ps, 52 * ps, 52 * ps);
+          c.strokeRect(-26 * ps, -26 * ps, 52 * ps, 52 * ps);
+          c.restore();
+        } else if (bossId === 'zoo_milton') {
+          // ❄️ 厲彌頓：旋轉六角寒冰結晶
+          c.save();
+          const mGrad = c.createRadialGradient(0, 0, 4 * ps, 0, 0, 44 * ps);
+          mGrad.addColorStop(0, '#FFFFFF');
+          mGrad.addColorStop(0.4, 'rgba(56, 189, 248, 0.85)');
+          mGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+          c.fillStyle = mGrad;
+          c.beginPath(); c.arc(0, 0, 44 * ps, 0, Math.PI * 2); c.fill();
+          c.rotate(t * 2.2 + phase);
+          c.strokeStyle = '#E0F2FE';
+          c.lineWidth = 3.2 * ps;
+          c.lineCap = 'round';
+          for (let i = 0; i < 6; i++) {
+            c.save();
+            c.rotate((i / 6) * Math.PI * 2);
+            c.beginPath();
+            c.moveTo(0, 0); c.lineTo(0, -38 * ps);
+            c.moveTo(-8 * ps, -26 * ps); c.lineTo(0, -18 * ps); c.lineTo(8 * ps, -26 * ps);
+            c.stroke();
+            c.restore();
+          }
+          c.restore();
+        } else if (bossId === 'mansion_knight') {
           // ⚔️ 暗影骷髏騎士王：冰藍彎月劍氣斬＋旋轉符文盾
           c.save();
           c.rotate(Math.sin(t * 2.2 + phase) * 0.16);
@@ -9683,7 +9938,71 @@
         const id = imp.bossId || 'school_butcher';
 
         c.save();
-        if (id === 'mansion_knight') {
+        if (id === 'zoo_duke') {
+          // 🦝 威斯頓公爵：電光藍午夜嚎叫花瓣閃影
+          c.fillStyle = `rgba(59, 130, 246, ${a * 0.22})`;
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = `rgba(147, 197, 253, ${a * 0.85})`;
+          [[0.18, 0.24], [0.80, 0.20], [0.28, 0.74], [0.74, 0.78], [0.50, 0.35]].forEach(([rx, ry], idx) => {
+            c.save();
+            c.translate(rx * w, ry * h + dropProgress * 30);
+            c.rotate(idx + dropProgress * 1.8);
+            c.beginPath(); c.ellipse(0, 0, 14, 24, 0, 0, Math.PI * 2); c.fill();
+            c.restore();
+          });
+        } else if (id === 'zoo_lionheart') {
+          // 🦁 獅明德市長：金色同心獅吼震波
+          c.fillStyle = `rgba(245, 158, 11, ${a * 0.20})`;
+          c.fillRect(0, 0, w, h);
+          c.strokeStyle = `rgba(253, 224, 71, ${a})`;
+          c.lineWidth = 6;
+          [0.22, 0.38, 0.56].forEach(k => {
+            c.beginPath();
+            c.arc(w * 0.5, h * 0.45, Math.min(w, h) * (k + dropProgress * 0.28), 0, Math.PI * 2);
+            c.stroke();
+          });
+        } else if (id === 'zoo_bellwether') {
+          // 🐑 楊咩咩副市長：紫藍血清氣泡衝擊
+          c.fillStyle = `rgba(168, 85, 247, ${a * 0.22})`;
+          c.fillRect(0, 0, w, h);
+          [[0.22, 0.28, 36], [0.76, 0.26, 42], [0.50, 0.52, 48], [0.30, 0.76, 32], [0.72, 0.74, 34]].forEach(([rx, ry, rad]) => {
+            c.fillStyle = `rgba(192, 132, 252, ${a * 0.55})`;
+            c.strokeStyle = `rgba(56, 189, 248, ${a})`;
+            c.lineWidth = 3;
+            c.beginPath(); c.arc(rx * w, ry * h - dropProgress * 24, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+          });
+        } else if (id === 'zoo_pawbert') {
+          // 🐾 厲寶柏：翠綠三道猞猁爪痕
+          c.fillStyle = `rgba(16, 185, 129, ${a * 0.20})`;
+          c.fillRect(0, 0, w, h);
+          c.strokeStyle = `rgba(52, 211, 153, ${a})`;
+          c.lineWidth = 9;
+          c.lineCap = 'round';
+          [-0.08, 0, 0.08].forEach(off => {
+            c.beginPath();
+            c.moveTo(w * (0.20 + off), h * 0.16);
+            c.lineTo(w * (0.80 + off), h * 0.84);
+            c.stroke();
+          });
+        } else if (id === 'zoo_milton') {
+          // ❄️ 厲彌頓：寒冰結晶裂紋與藍白霜霧
+          c.fillStyle = `rgba(56, 189, 248, ${a * 0.24})`;
+          c.fillRect(0, 0, w, h);
+          c.strokeStyle = `rgba(224, 242, 254, ${a})`;
+          c.lineWidth = 4;
+          c.shadowBlur = 16;
+          c.shadowColor = '#38BDF8';
+          [
+            [[0, 0], [w * 0.18, h * 0.24], [w * 0.30, h * 0.42]],
+            [[w, 0], [w * 0.82, h * 0.22], [w * 0.70, h * 0.40]],
+            [[0, h], [w * 0.22, h * 0.74], [w * 0.35, h * 0.62]],
+            [[w, h], [w * 0.78, h * 0.76], [w * 0.66, h * 0.60]]
+          ].forEach(pts => {
+            c.beginPath();
+            pts.forEach(([px, py], idx) => idx === 0 ? c.moveTo(px, py) : c.lineTo(px, py));
+            c.stroke();
+          });
+        } else if (id === 'mansion_knight') {
           // ❄️ Glacial Ice-Frost Cracks & Blue Vignette
           c.fillStyle = `rgba(0, 245, 212, ${a * 0.20})`;
           c.fillRect(0, 0, w, h);
@@ -10044,7 +10363,12 @@ drawFirstPersonGun(w, h) {
           bogo: 'assets/zootopia/bogo.png',
           clawhauser: 'assets/zootopia/clawhauser.png',
           gazelle: 'assets/zootopia/gazelle.png',
-          carrot_pen: 'assets/zootopia/carrot_pen.png'
+          carrot_pen: 'assets/zootopia/carrot_pen.png',
+          boss_duke: 'assets/zootopia/boss_duke.png',
+          boss_lionheart: 'assets/zootopia/boss_lionheart.png',
+          boss_bellwether: 'assets/zootopia/boss_bellwether.png',
+          boss_pawbert: 'assets/zootopia/boss_pawbert.png',
+          boss_milton: 'assets/zootopia/boss_milton.png'
         };
         for (const [key, src] of Object.entries(sources)) {
           const img = new Image();
@@ -11884,7 +12208,7 @@ drawFirstPersonGun(w, h) {
 
         if (timerPill) timerPill.style.display = this.isEndlessMode ? 'flex' : 'none';
 
-        this.isBossWave = (this.gameType === 'fps' && waveNum % 10 === 0);
+        this.isBossWave = ((this.gameType === 'fps' || this.gameType === 'zootopia') && waveNum % 10 === 0);
 
         if (this.gameType === 'fps') {
           const announceScene = (waveNum > 1 && (waveNum - 1) % 10 === 0);
@@ -11906,9 +12230,15 @@ drawFirstPersonGun(w, h) {
           this.currentBossMeta = bossMeta;
           if (wavePill) {
             wavePill.classList.add('boss-wave');
-            wavePill.textContent = `💀 BOSS WAVE ${waveNum}`;
+            wavePill.textContent = (this.gameType === 'zootopia')
+              ? `${bossMeta.icon} BOSS WAVE ${waveNum}`
+              : `💀 BOSS WAVE ${waveNum}`;
           }
-          this.showToast(`💀 第 ${waveNum} 波【${bossMeta.icon} ${bossMeta.name}】發動「${bossMeta.attackName}」！點選正確答案攔截反擊，連對 3 題轟碎裝甲！`);
+          this.showToast(
+            (this.gameType === 'zootopia')
+              ? `🚨 第 ${waveNum} 關反派【${bossMeta.icon} ${bossMeta.name}】登場！發動「${bossMeta.attackName}」，點選正確答案攔截反擊，連對 3 題破除防禦！`
+              : `💀 第 ${waveNum} 波【${bossMeta.icon} ${bossMeta.name}】發動「${bossMeta.attackName}」！點選正確答案攔截反擊，連對 3 題轟碎裝甲！`
+          );
         } else {
           this.currentBossMeta = null;
           if (wavePill) {
@@ -12027,7 +12357,9 @@ drawFirstPersonGun(w, h) {
             : (this.gameType === 'fps' ? '【警告】特警防線崩潰！被殭屍群包圍！' : '【警告】黃武戰機裝甲耗盡！被迫緊急迫降！');
           document.getElementById('fb-desc').textContent = `${q.explanation}`;
         } else if (this.isBossWave) {
-          document.getElementById('fb-title').textContent = `【BOSS 撲襲警報】超時被重創！剩餘防禦：${this.lives}/3（BOSS 裝甲已修復至 3/3）`;
+          document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+            ? `【反派反擊警報】超時未攔截！剩餘警徽：${this.lives}/3（BOSS 防禦已恢復至 3/3）`
+            : `【BOSS 撲襲警報】超時被重創！剩餘防禦：${this.lives}/3（BOSS 裝甲已修復至 3/3）`;
           document.getElementById('fb-desc').textContent = `正確答案是：【${q.options[q.answer]}】。即將重整瞄準 BOSS...`;
         } else {
           document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
@@ -12073,7 +12405,7 @@ drawFirstPersonGun(w, h) {
           // ==========================================
           // WAVE 10 BOSS 專屬判定：須連續答對 3 題轟碎 3 層裝甲（極限攔截 +50）
           // ==========================================
-          if (this.gameType === 'fps' && this.isBossWave) {
+          if ((this.gameType === 'fps' || this.gameType === 'zootopia') && this.isBossWave) {
             const isClutch = (this.currentEngine.approachProgress >= 0.75);
             const clutchBonus = isClutch ? 50 : 0;
             const clutchTag = isClutch ? ' ⚡極限彈反 +50！' : '';
@@ -12092,8 +12424,9 @@ drawFirstPersonGun(w, h) {
               this.updateHUDStats();
 
               document.getElementById('fb-icon').textContent = isClutch ? '⚡' : '💥';
-              document.getElementById('fb-title').textContent =
-                `成功攔截反擊！轟掉一層 BOSS 裝甲（剩餘 ${this.bossArmor} / 3）！${clutchTag}`;
+              document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+                ? `成功攔截反擊！破除一層反派防禦（剩餘 ${this.bossArmor} / 3）！${clutchTag}`
+                : `成功攔截反擊！轟掉一層 BOSS 裝甲（剩餘 ${this.bossArmor} / 3）！${clutchTag}`;
               document.getElementById('fb-desc').textContent =
                 `${q.explanation}（連擊持續中，準備攔截下一波攻勢...）`;
               fbBanner.style.display = 'flex';
@@ -12112,10 +12445,13 @@ drawFirstPersonGun(w, h) {
               if (this.sfx && this.sfx.bossVictoryFanfare) this.sfx.bossVictoryFanfare();
               if (this.confetti) this.confetti.fire(120);
 
-              const bName = (this.currentBossMeta && this.currentBossMeta.name) ? this.currentBossMeta.name : '殭屍王';
+              const bName = (this.currentBossMeta && this.currentBossMeta.name)
+                ? this.currentBossMeta.name
+                : (this.gameType === 'zootopia' ? '反派頭目' : '殭屍王');
               document.getElementById('fb-icon').textContent = '🏆';
-              document.getElementById('fb-title').textContent =
-                `🎉 BOSS 擊破！連續答對 3 題轟碎「${bName}」！+500 金幣獎金！${clutchTag}`;
+              document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+                ? `🎉 成功逮捕「${bName}」！連續答對 3 題守住動物方城市！+500 金幣獎金！${clutchTag}`
+                : `🎉 BOSS 擊破！連續答對 3 題轟碎「${bName}」！+500 金幣獎金！${clutchTag}`;
               document.getElementById('fb-desc').textContent =
                 `${q.explanation}（金幣狂灑＋煙火慶祝中，即將前進下一關...）`;
               fbBanner.style.display = 'flex';
@@ -12185,7 +12521,7 @@ drawFirstPersonGun(w, h) {
           this.updateHUDStats();
           this.recordQuestionAnswer(q, false);
 
-          const bossWasDamaged = (this.gameType === 'fps' && this.isBossWave && this.bossArmor < 3);
+          const bossWasDamaged = ((this.gameType === 'fps' || this.gameType === 'zootopia') && this.isBossWave && this.bossArmor < 3);
           if (bossWasDamaged) {
             this.bossArmor = 3;
             this.fpsEngine.resetBossArmor();
@@ -12202,7 +12538,9 @@ drawFirstPersonGun(w, h) {
             this.currentEngine.triggerShake();
             this.showToast(
               bossWasDamaged
-                ? '😈 答錯中斷連擊！BOSS 修復裝甲回到 3/3，需重新連續答對 3 題！'
+                ? ((this.gameType === 'zootopia')
+                    ? '😈 答錯中斷連擊！反派防禦恢復回到 3/3，需重新連續答對 3 題！'
+                    : '😈 答錯中斷連擊！BOSS 修復裝甲回到 3/3，需重新連續答對 3 題！')
                 : ((this.gameType === 'zootopia')
                     ? '💡 這個答案牌不對喔！動物夥伴還在靠近，快點選其他夥伴！'
                     : ((this.gameType === 'fps')
@@ -12247,8 +12585,9 @@ drawFirstPersonGun(w, h) {
                 ? '【警徽能量歸零】巡邏暫告一段落，複習錯題再出發！'
                 : (this.gameType === 'fps' ? '【警告】特警防禦耗盡！體力不支被迫撤退！' : '【警告】黃武戰機裝甲耗盡！被迫緊急迫降！');
             } else if (this.isBossWave) {
-              document.getElementById('fb-title').textContent =
-                `【BOSS 反擊】答錯 2 次防禦 -1 (剩餘：${this.lives}/3)，BOSS 裝甲重置為 3/3！`;
+              document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
+                ? `【反派反擊】答錯 2 次警徽能量 -1 (剩餘：${this.lives}/3)，BOSS 防禦重置為 3/3！`
+                : `【BOSS 反擊】答錯 2 次防禦 -1 (剩餘：${this.lives}/3)，BOSS 裝甲重置為 3/3！`;
             } else {
               document.getElementById('fb-title').textContent = (this.gameType === 'zootopia')
                 ? `【答錯 2 次】哈茱蒂提醒再看仔細喔！警徽能量 -1 (剩餘：${this.lives}/3)！`
@@ -12360,7 +12699,7 @@ drawFirstPersonGun(w, h) {
           this.showMissionDebrief(true);
           return;
         }
-        if (this.gameType === 'fps' && this.isBossWave && this.bossArmor > 0) {
+        if ((this.gameType === 'fps' || this.gameType === 'zootopia') && this.isBossWave && this.bossArmor > 0) {
           this.loadBossSubQuestion();
           return;
         }
